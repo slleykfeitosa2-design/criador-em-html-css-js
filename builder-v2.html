@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuilderJS v3 — Tela Configurável, Temas e Ações JS</title>
+<style>
+  :root {
+    --bg-app: #141418;
+    --bg-panel: #1b1b22;
+    --bg-card: #24242e;
+    --border: #323240;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--bg-app);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* Topo */
+  header {
+    height: 54px;
+    background: #101014;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .mode-tabs, .page-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  button:hover {
+    background: #2f2f3d;
+  }
+
+  button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  button.save-btn {
+    background: var(--success);
+    border-color: var(--success);
+    color: #042f2e;
+    font-weight: 700;
+  }
+
+  button.save-btn.dirty {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #1f1300;
+  }
+
+  button.danger {
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+
+  button.danger:hover {
+    background: rgba(239, 68, 68, 0.15);
+  }
+
+  /* Layout principal */
+  .workspace {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .view-panel {
+    display: none;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .view-panel.active {
+    display: flex;
+  }
+
+  /* ================= MODO 1: FORMAS ================= */
+  .sidebar-left {
+    width: 235px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #121217;
+    color: var(--text);
+    font-size: 12.5px;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .category-block h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tool-item-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    background: var(--bg-card);
+  }
+
+  .stage-wrapper {
+    flex: 1;
+    background: #23232c;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .stage-toolbar {
+    min-height: 46px;
+    background: #191920;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stage-size-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+  }
+
+  .stage-size-controls input {
+    width: 62px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  .canvas-scroll {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    padding: 28px;
+  }
+
+  #artboard {
+    width: 360px;
+    height: 620px;
+    position: relative;
+    background-color: #ffffff;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    border-radius: 8px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  #artboard.grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .el-node {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    cursor: grab;
+    text-align: center;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  .el-node:active {
+    cursor: grabbing;
+  }
+
+  .el-node.selected {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .resize-handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    right: -5px;
+    bottom: -5px;
+    background: var(--accent);
+    border: 2px solid #fff;
+    border-radius: 2px;
+    cursor: nwse-resize;
+    z-index: 10;
+  }
+
+  .sidebar-right {
+    width: 280px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    overflow-y: auto;
+  }
+
+  .sidebar-right h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+
+  .prop-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .prop-row label {
+    color: #d1d5db;
+  }
+
+  .prop-row input,
+  .prop-row select {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 8px;
+    border-radius: 5px;
+    font-size: 12.5px;
+  }
+
+  .prop-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* ================= MODO 2: CÓDIGO ================= */
+  .code-layout {
+    display: flex;
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .code-config-sidebar {
+    width: 310px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .path-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .path-card strong {
+    color: #a5b4fc;
+  }
+
+  .path-card select,
+  .path-card input {
+    background: #131319;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+  }
+
+  .code-editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #121217;
+    padding: 14px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .file-subtabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .file-subtabs-left {
+    display: flex;
+    gap: 6px;
+  }
+
+  .code-textarea {
+    flex: 1;
+    width: 100%;
+    background: #0d0d11;
+    color: #34d399;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: none;
+  }
+
+  .code-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* ================= MODO 3: TESTE (LIVE PREVIEW) ================= */
+  .preview-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #1c1c24;
+    padding: 14px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  .preview-viewport {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    background: radial-gradient(#2d2d3a 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .preview-frame {
+    border: 2px solid #3f3f50;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+  }
+
+  /* ================= MODO 4: DIAGRAMA (RAIAS) ================= */
+  .diagram-layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(#2c2c38 1px, transparent 1px);
+    background-size: 20px 20px;
+    padding: 18px;
+    gap: 16px;
+    overflow: auto;
+  }
+
+  .lanes-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .swimlane {
+    min-width: 260px;
+    max-width: 280px;
+    background: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .swimlane:hover {
+    border-color: #4b5563;
+  }
+
+  .swimlane.active-lane {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+  }
+
+  .swimlane-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .swimlane-header span {
+    font-weight: 700;
+    color: #c7d2fe;
+    font-size: 13.5px;
+  }
+
+  .swimlane-header small {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .lane-btn-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .lane-btn-chip.selected-btn {
+    border-color: var(--success);
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .action-inspector {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+
+  .action-inspector h4 {
+    width: 100%;
+    font-size: 13px;
+    color: #a5b4fc;
+  }
+
+  /* ================= MODAL / SPAM DE CONFIGURAÇÃO DE AÇÃO JS ================= */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 680px;
+    max-width: 96vw;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+    background: #131318;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+    background: #131318;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .target-rule-row {
+    display: grid;
+    grid-template-columns: 26px 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  .target-rule-row.font-only {
+    grid-template-columns: 26px 1fr auto;
+  }
+
+  .color-pair {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .color-pair input[type="color"] {
+    width: 30px;
+    height: 26px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚡ BuilderJS</div>
+
+  <!-- Modos Principais -->
+  <div class="mode-tabs">
+    <button id="mode-formas" class="active" onclick="setMode('formas')">🎨 Formas</button>
+    <button id="mode-codigo" onclick="setMode('codigo')">💻 Código</button>
+    <button id="mode-teste" onclick="setMode('teste')">▶️ Teste</button>
+    <button id="mode-diagrama" onclick="setMode('diagrama')">🔀 Diagrama</button>
+  </div>
+
+  <!-- Páginas em Memória -->
+  <div class="page-tabs" id="page-tabs-container"></div>
+</header>
+
+<div class="workspace">
+
+  <!-- ==================== 1. MODO FORMAS ==================== -->
+  <section id="panel-formas" class="view-panel active">
+    <aside class="sidebar-left">
+      <input
+        type="text"
+        id="tool-search"
+        class="search-input"
+        placeholder="Buscar forma, texto ou botão..."
+        oninput="renderToolLibrary()"
+      >
+      <div id="tool-library"></div>
+      <hr style="border-color: var(--border);">
+      <button class="danger" onclick="deleteSelectedElement()">🗑️ Excluir Selecionado</button>
+    </aside>
+
+    <div class="stage-wrapper">
+      <div class="stage-toolbar">
+        <div class="stage-size-controls">
+          <span>Tela:</span>
+          <input type="number" id="stage-w-input" min="200" max="1920" value="360" onchange="updateStageSize()">
+          <span>×</span>
+          <input type="number" id="stage-h-input" min="200" max="1920" value="620" onchange="updateStageSize()">
+          <button onclick="applyStagePreset(360, 620)" title="Tamanho App Mobile">📱 App</button>
+          <button onclick="applyStagePreset(820, 500)" title="Tamanho Desktop">🖥️ Web</button>
+          <span>Fundo:</span>
+          <input type="color" id="stage-bg-input" value="#ffffff" oninput="updateStageBg(this.value)">
+        </div>
+
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="btn-save-page" class="save-btn" onclick="savePageDesign()">💾 Salvar</button>
+          <button id="btn-grid-toggle" class="active" onclick="toggleGrid()">⊞ Grade</button>
+          <button id="btn-white-toggle" onclick="setSolidBg()">⬜ Liso</button>
+        </div>
+      </div>
+
+      <div class="canvas-scroll">
+        <div id="artboard" class="grid-bg" onclick="deselectElement(event)"></div>
+      </div>
+    </div>
+
+    <aside class="sidebar-right" id="prop-sidebar">
+      <h3>Propriedades do Elemento</h3>
+      <p class="hint" id="no-selection-hint">Clique em um elemento no palco para editar borda, cor, tamanho, texto e ação.</p>
+
+      <div id="prop-controls" style="display:none; flex-direction:column; gap:10px;">
+        <div class="prop-row">
+          <label>Texto</label>
+          <input type="text" id="p-text" oninput="updateSelectedProp('text', this.value)">
+        </div>
+
+        <div class="prop-grid-2">
+          <div class="prop-row">
+            <label>Largura (px)</label>
+            <input type="number" id="p-w" min="20" oninput="updateSelectedProp('w', Number(this.value))">
+          </div>
+          <div class="prop-row">
+            <label>Altura (px)</label>
+            <input type="number" id="p-h" min="20" oninput="updateSelectedProp('h', Number(this.value))">
+          </div>
+        </div>
+
+        <div class="prop-grid-2">
+          <div class="prop-row">
+            <label>Cor de Fundo</label>
+            <input type="color" id="p-bg" oninput="updateSelectedProp('bg', this.value)">
+          </div>
+          <div class="prop-row">
+            <label>Cor do Texto</label>
+            <input type="color" id="p-color" oninput="updateSelectedProp('color', this.value)">
+          </div>
+        </div>
+
+        <div class="prop-grid-2">
+          <div class="prop-row">
+            <label>Borda / Raio</label>
+            <input type="text" id="p-radius" placeholder="8px ou 50%" oninput="updateSelectedProp('radius', this.value)">
+          </div>
+          <div class="prop-row">
+            <label>Espessura Borda</label>
+            <input type="number" id="p-border-w" min="0" max="20" oninput="updateSelectedProp('borderWidth', Number(this.value))">
+          </div>
+        </div>
+
+        <div class="prop-row">
+          <label>Cor da Borda</label>
+          <input type="color" id="p-border-color" oninput="updateSelectedProp('borderColor', this.value)">
+        </div>
+
+        <div class="prop-row">
+          <label>Ação ao Clicar</label>
+          <select id="p-action-type" onchange="updateSelectedActionType(this.value)">
+            <option value="none">Nenhuma</option>
+            <option value="redirect">Redirecionar para página</option>
+            <option value="toggle-theme">JS: Mudar Tema / Cores</option>
+            <option value="font-up">JS: Aumentar tamanho da letra</option>
+            <option value="font-down">JS: Diminuir tamanho da letra</option>
+          </select>
+        </div>
+
+        <div class="prop-row" id="p-target-row" style="display:none;">
+          <label>Página de Destino</label>
+          <select id="p-target-page" onchange="updateSelectedProp('targetPage', this.value)"></select>
+        </div>
+
+        <div class="prop-row" id="p-js-config-row" style="display:none;">
+          <button type="button" class="active" onclick="openActionConfigModal(currentPageKey, selectedElementId)">
+            ⚙️ Escolher Formas / Textos Afetados
+          </button>
+          <span class="hint" id="p-js-summary"></span>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== 2. MODO CÓDIGO ==================== -->
+  <section id="panel-codigo" class="view-panel">
+    <div class="code-layout">
+      <aside class="code-config-sidebar">
+        <h3>Estrutura de Pastas e Níveis</h3>
+        <p class="hint">
+          Altere onde ficam HTML, CSS e JS. Os caminhos nos links/imports se ajustam automaticamente no código gerado.
+        </p>
+
+        <div class="path-card">
+          <strong>HTML da página atual</strong>
+          <label>Pasta / Nível</label>
+          <select id="cfg-html-dir" onchange="onStructureChange()">
+            <option value="">Raiz do projeto (ex: index.html)</option>
+            <option value="pages/">Subpasta pages/ (ex: pages/index.html)</option>
+          </select>
+        </div>
+
+        <div class="path-card">
+          <strong>Arquivo CSS</strong>
+          <label>Pasta / Nível</label>
+          <select id="cfg-css-dir" onchange="onStructureChange()">
+            <option value="">Mesmo nível da raiz (style.css)</option>
+            <option value="css/" selected>Pasta css/ (css/style.css)</option>
+            <option value="assets/css/">Pasta assets/css/ (assets/css/style.css)</option>
+          </select>
+          <label>Nome do arquivo</label>
+          <input type="text" id="cfg-css-file" value="style.css" oninput="onStructureChange()">
+        </div>
+
+        <div class="path-card">
+          <strong>Arquivo JS</strong>
+          <label>Pasta / Nível</label>
+          <select id="cfg-js-dir" onchange="onStructureChange()">
+            <option value="">Mesmo nível da raiz (script.js)</option>
+            <option value="js/" selected>Pasta js/ (js/script.js)</option>
+            <option value="assets/js/">Pasta assets/js/ (assets/js/script.js)</option>
+          </select>
+          <label>Nome do arquivo</label>
+          <input type="text" id="cfg-js-file" value="script.js" oninput="onStructureChange()">
+        </div>
+
+        <button onclick="syncCodeFromDesign(true)">🔄 Regenerar a partir do Palco</button>
+      </aside>
+
+      <div class="code-editor-area">
+        <div class="file-subtabs">
+          <div class="file-subtabs-left">
+            <button id="subtab-html" class="active" onclick="setCodeSubtab('html')">HTML</button>
+            <button id="subtab-css" onclick="setCodeSubtab('css')">CSS</button>
+            <button id="subtab-js" onclick="setCodeSubtab('js')">JS</button>
+          </div>
+          <span class="hint" id="resolved-paths-preview"></span>
+        </div>
+
+        <textarea id="code-editor-textarea" class="code-textarea" oninput="onManualCodeEdit()"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. MODO TESTE (LIVE PREVIEW) ==================== -->
+  <section id="panel-teste" class="view-panel">
+    <div class="preview-container">
+      <div class="preview-bar">
+        <span id="preview-status">Live Preview ativo</span>
+        <div style="display:flex; gap:8px;">
+          <button onclick="renderLivePreview()">↻ Recarregar Preview</button>
+        </div>
+      </div>
+      <div class="preview-viewport">
+        <iframe id="live-preview-frame" class="preview-frame" sandbox="allow-scripts allow-same-origin"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. MODO DIAGRAMA (RAIAS) ==================== -->
+  <section id="panel-diagrama" class="view-panel">
+    <div class="diagram-layout">
+      <div>
+        <h3 style="margin-bottom:4px;">Mapa de Fluxo em Raias por Página</h3>
+        <p class="hint">
+          Clique na raia de uma página para ver seus botões, selecione um botão e configure a ação e os elementos afetados.
+        </p>
+      </div>
+
+      <div class="lanes-row" id="diagram-lanes"></div>
+
+      <div class="action-inspector" id="diagram-action-box">
+        <h4>Configuração de Ação do Botão</h4>
+        <p class="hint" id="diagram-empty-msg">Clique em uma raia e selecione um botão para configurar sua ação.</p>
+
+        <div id="diagram-controls" style="display:none; gap:14px; flex-wrap:wrap; align-items:flex-end; width:100%;">
+          <div class="prop-row" style="min-width:210px;">
+            <label>Botão Selecionado</label>
+            <input type="text" id="diag-btn-label" disabled>
+          </div>
+
+          <div class="prop-row" style="min-width:220px;">
+            <label>1. Escolha a Função / Ação</label>
+            <select id="diag-action-type" onchange="onDiagramActionTypeChange(this.value)">
+              <option value="none">Sem ação</option>
+              <option value="redirect">Redirecionar para página</option>
+              <option value="toggle-theme">JS: Mudar Tema / Cores</option>
+              <option value="font-up">JS: Aumentar tamanho da letra</option>
+              <option value="font-down">JS: Diminuir tamanho da letra</option>
+            </select>
+          </div>
+
+          <div class="prop-row" id="diag-target-wrapper" style="min-width:210px; display:none;">
+            <label>2. Página de Destino</label>
+            <select id="diag-target-page" onchange="onDiagramTargetChange(this.value)"></select>
+          </div>
+
+          <div class="prop-row" id="diag-js-config-wrapper" style="display:none;">
+            <label>2. Elementos Afetados</label>
+            <button type="button" class="active" onclick="openActionConfigModal(selectedLaneKey, selectedDiagramBtnId)">
+              ⚙️ Selecionar Formas e Cores
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ==================== MODAL (POP-UP) DE CONFIGURAÇÃO DE AÇÃO JS ==================== -->
+<div id="action-modal-backdrop" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong id="action-modal-title">Configurar Elementos da Ação JS</strong>
+      <button onclick="closeActionConfigModal()">✕</button>
+    </div>
+    <div class="modal-body" id="action-modal-body"></div>
+    <div class="modal-footer">
+      <button onclick="closeActionConfigModal()">Cancelar</button>
+      <button class="save-btn" onclick="saveActionModalConfig()">✔ Aplicar Configuração</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== ESTADO GLOBAL ====================
+  const TOOL_ITEMS = [
+    { id: 'rect', label: 'Retângulo', icon: '▭', category: 'Formas', type: 'rect', w: 180, h: 100, bg: '#e2e8f0', color: '#0f172a', radius: '8px', text: 'Bloco' },
+    { id: 'circle', label: 'Círculo', icon: '◯', category: 'Formas', type: 'circle', w: 120, h: 120, bg: '#dbeafe', color: '#1e3a8a', radius: '50%', text: 'Círculo' },
+    { id: 'text', label: 'Caixa de Texto', icon: 'T', category: 'Tipografia', type: 'text', w: 220, h: 46, bg: 'transparent', color: '#111827', radius: '0px', text: 'Digite seu texto aqui' },
+    { id: 'button', label: 'Botão', icon: '▢', category: 'Controles', type: 'button', w: 180, h: 44, bg: '#6366f1', color: '#ffffff', radius: '8px', text: 'Novo Botão', actionType: 'none', targetPage: '' }
+  ];
+
+  const structureConfig = {
+    htmlDir: '',
+    cssDir: 'css/',
+    cssFile: 'style.css',
+    jsDir: 'js/',
+    jsFile: 'script.js'
+  };
+
+  // Cada página tem sua própria largura, altura e cor de fundo da tela!
+  let pages = {
+    index: {
+      key: 'index',
+      name: 'Home',
+      file: 'index.html',
+      width: 360,
+      height: 620,
+      bgColor: '#09090b',
+      elements: [
+        {
+          id: 101, type: 'button', x: 55, y: 40, w: 250, h: 48,
+          bg: '#f1f5f9', color: '#0f172a', radius: '24px', borderWidth: 1, borderColor: '#cbd5e1',
+          text: 'Alternar Tema Claro/Escuro',
+          actionType: 'toggle-theme',
+          targetPage: '',
+          themeTargets: [
+            { targetId: 'stage', enabled: true, bg: '#f8fafc', color: '#0f172a' },
+            { targetId: 101, enabled: true, bg: '#1e293b', color: '#f8fafc' },
+            { targetId: 103, enabled: true, bg: '#e2e8f0', color: '#0f172a' }
+          ]
+        },
+        {
+          id: 102, type: 'button', x: 75, y: 120, w: 98, h: 42,
+          bg: '#dbeafe', color: '#1e3a8a', radius: '12px', borderWidth: 0, borderColor: '#93c5fd',
+          text: 'TxT +',
+          actionType: 'font-up',
+          targetPage: '',
+          fontTargets: [103, 104]
+        },
+        {
+          id: 105, type: 'button', x: 187, y: 120, w: 98, h: 42,
+          bg: '#fee2e2', color: '#7f1d1d', radius: '12px', borderWidth: 0, borderColor: '#fca5a5',
+          text: 'TxT -',
+          actionType: 'font-down',
+          targetPage: '',
+          fontTargets: [103, 104]
+        },
+        {
+          id: 103, type: 'circle', x: 115, y: 205, w: 130, h: 130,
+          bg: '#1e293b', color: '#f8fafc', radius: '50%', borderWidth: 1, borderColor: '#475569',
+          text: 'Card Central',
+          actionType: 'none', targetPage: ''
+        },
+        {
+          id: 104, type: 'button', x: 80, y: 410, w: 200, h: 48,
+          bg: '#6366f1', color: '#ffffff', radius: '10px', borderWidth: 0, borderColor: '#4f46e5',
+          text: 'Ir para outra página →',
+          actionType: 'redirect', targetPage: 'produtos'
+        }
+      ],
+      customCode: null
+    },
+    produtos: {
+      key: 'produtos',
+      name: 'Produtos',
+      file: 'produtos.html',
+      width: 360,
+      height: 620,
+      bgColor: '#ffffff',
+      elements: [
+        {
+          id: 201, type: 'rect', x: 50, y: 120, w: 260, h: 150,
+          bg: '#f1f5f9', color: '#0f172a', radius: '12px', borderWidth: 1, borderColor: '#cbd5e1',
+          text: 'Lista de Produtos', actionType: 'none', targetPage: ''
+        },
+        {
+          id: 202, type: 'button', x: 50, y: 40, w: 180, h: 44,
+          bg: '#334155', color: '#ffffff', radius: '8px', borderWidth: 0, borderColor: '#1e293b',
+          text: '← Voltar para Home', actionType: 'redirect', targetPage: 'index'
+        }
+      ],
+      customCode: null
+    }
+  };
+
+  let currentPageKey = 'index';
+  let currentMode = 'formas';
+  let codeSubtab = 'html';
+  let selectedElementId = null;
+  let selectedLaneKey = 'index';
+  let selectedDiagramBtnId = null;
+  let hasUnsavedChanges = false;
+  let showGrid = true;
+
+  // Contexto do modal de configuração de ação JS
+  let modalContext = { pageKey: null, elementId: null };
+
+  // ==================== CONTROLE DE SALVAMENTO ====================
+  function markDirty() {
+    hasUnsavedChanges = true;
+    const btn = document.getElementById('btn-save-page');
+    if (btn) {
+      btn.classList.add('dirty');
+      btn.textContent = '💾 Salvar*';
+    }
+  }
+
+  function savePageDesign() {
+    const page = pages[currentPageKey];
+    page.customCode = compilePageFiles(page);
+    hasUnsavedChanges = false;
+    const btn = document.getElementById('btn-save-page');
+    if (btn) {
+      btn.classList.remove('dirty');
+      btn.textContent = '✅ Salvo!';
+      setTimeout(() => {
+        if (!hasUnsavedChanges) btn.textContent = '💾 Salvar';
+      }, 1200);
+    }
+  }
+
+  // ==================== NAVEGAÇÃO DE MODOS E PÁGINAS ====================
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('mode-' + mode).classList.add('active');
+
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + mode).classList.add('active');
+
+    if (mode === 'formas') {
+      renderArtboard();
+      renderPropertiesPanel();
+    } else if (mode === 'codigo') {
+      syncCodeFromDesign(false);
+      renderCodeEditor();
+    } else if (mode === 'teste') {
+      syncCodeFromDesign(false);
+      renderLivePreview();
+    } else if (mode === 'diagrama') {
+      renderDiagram();
+    }
+  }
+
+  function renderPageTabs() {
+    const container = document.getElementById('page-tabs-container');
+    container.innerHTML = '';
+
+    Object.values(pages).forEach(page => {
+      const btn = document.createElement('button');
+      btn.textContent = `📄 ${page.name} (${page.file})`;
+      if (page.key === currentPageKey) btn.classList.add('active');
+      btn.onclick = () => switchPage(page.key);
+      container.appendChild(btn);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.textContent = '+ Página';
+    addBtn.onclick = createPage;
+    container.appendChild(addBtn);
+  }
+
+  function switchPage(key) {
+    if (!pages[key]) return;
+    currentPageKey = key;
+    selectedElementId = null;
+    selectedLaneKey = key;
+    selectedDiagramBtnId = null;
+    renderPageTabs();
+
+    if (currentMode === 'formas') {
+      renderArtboard();
+      renderPropertiesPanel();
+    } else if (currentMode === 'codigo') {
+      syncCodeFromDesign(false);
+      renderCodeEditor();
+    } else if (currentMode === 'teste') {
+      renderLivePreview();
+    } else if (currentMode === 'diagrama') {
+      renderDiagram();
+    }
+  }
+
+  function createPage() {
+    const name = prompt('Nome da nova página (ex: Contato):');
+    if (!name || !name.trim()) return;
+    const cleanKey = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') || ('pagina' + Date.now());
+    if (pages[cleanKey]) {
+      alert('Já existe uma página com esse identificador.');
+      return;
+    }
+    const current = pages[currentPageKey];
+    pages[cleanKey] = {
+      key: cleanKey,
+      name: name.trim(),
+      file: cleanKey + '.html',
+      width: current.width,
+      height: current.height,
+      bgColor: '#ffffff',
+      elements: [],
+      customCode: null
+    };
+    switchPage(cleanKey);
+  }
+
+  // ==================== MODO 1: FORMAS & PALCO ====================
+  function renderToolLibrary() {
+    const query = (document.getElementById('tool-search').value || '').toLowerCase().trim();
+    const container = document.getElementById('tool-library');
+    container.innerHTML = '';
+
+    const categories = [...new Set(TOOL_ITEMS.map(i => i.category))];
+    categories.forEach(cat => {
+      const matches = TOOL_ITEMS.filter(item =>
+        item.category === cat &&
+        (!query || item.label.toLowerCase().includes(query) || item.category.toLowerCase().includes(query))
+      );
+      if (matches.length === 0) return;
+
+      const block = document.createElement('div');
+      block.className = 'category-block';
+      block.innerHTML = `<h4>${cat}</h4>`;
+
+      const list = document.createElement('div');
+      list.className = 'item-list';
+
+      matches.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'tool-item-btn';
+        btn.innerHTML = `<span>${item.icon}</span> <span>${item.label}</span>`;
+        btn.onclick = () => addElementFromTool(item);
+        list.appendChild(btn);
+      });
+
+      block.appendChild(list);
+      container.appendChild(block);
+    });
+  }
+
+  function addElementFromTool(tool) {
+    const page = pages[currentPageKey];
+    const newEl = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      type: tool.type,
+      x: 40 + (page.elements.length * 16) % 140,
+      y: 40 + (page.elements.length * 16) % 200,
+      w: tool.w,
+      h: tool.h,
+      bg: tool.bg,
+      color: tool.color,
+      radius: tool.radius,
+      borderWidth: tool.type === 'rect' ? 1 : 0,
+      borderColor: '#94a3b8',
+      text: tool.text,
+      actionType: tool.actionType || 'none',
+      targetPage: tool.targetPage || '',
+      themeTargets: [],
+      fontTargets: []
+    };
+    page.elements.push(newEl);
+    selectedElementId = newEl.id;
+    markDirty();
+    renderArtboard();
+    renderPropertiesPanel();
+  }
+
+  function updateStageSize() {
+    const page = pages[currentPageKey];
+    const w = Math.max(200, Math.min(1920, Number(document.getElementById('stage-w-input').value) || 360));
+    const h = Math.max(200, Math.min(1920, Number(document.getElementById('stage-h-input').value) || 620));
+    page.width = w;
+    page.height = h;
+    markDirty();
+    applyStageStyles();
+  }
+
+  function applyStagePreset(w, h) {
+    const page = pages[currentPageKey];
+    page.width = w;
+    page.height = h;
+    document.getElementById('stage-w-input').value = w;
+    document.getElementById('stage-h-input').value = h;
+    markDirty();
+    applyStageStyles();
+  }
+
+  function updateStageBg(color) {
+    const page = pages[currentPageKey];
+    page.bgColor = color;
+    markDirty();
+    applyStageStyles();
+  }
+
+  function toggleGrid() {
+    showGrid = true;
+    document.getElementById('btn-grid-toggle').classList.add('active');
+    document.getElementById('btn-white-toggle').classList.remove('active');
+    applyStageStyles();
+  }
+
+  function setSolidBg() {
+    showGrid = false;
+    document.getElementById('btn-white-toggle').classList.add('active');
+    document.getElementById('btn-grid-toggle').classList.remove('active');
+    applyStageStyles();
+  }
+
+  function applyStageStyles() {
+    const page = pages[currentPageKey];
+    const board = document.getElementById('artboard');
+    board.style.width = page.width + 'px';
+    board.style.height = page.height + 'px';
+    board.style.backgroundColor = page.bgColor || '#ffffff';
+    board.classList.toggle('grid-bg', showGrid);
+    document.getElementById('stage-w-input').value = page.width;
+    document.getElementById('stage-h-input').value = page.height;
+    document.getElementById('stage-bg-input').value = page.bgColor || '#ffffff';
+  }
+
+  function updateSelectionVisuals() {
+    const board = document.getElementById('artboard');
+    board.querySelectorAll('.el-node').forEach(node => {
+      const isSelected = Number(node.dataset.id) === selectedElementId;
+      node.classList.toggle('selected', isSelected);
+      const existingHandle = node.querySelector('.resize-handle');
+
+      if (isSelected && !existingHandle) {
+        const el = pages[currentPageKey].elements.find(item => item.id === selectedElementId);
+        if (el) attachResizeHandle(node, el);
+      } else if (!isSelected && existingHandle) {
+        existingHandle.remove();
+      }
+    });
+  }
+
+  function attachResizeHandle(node, el) {
+    const handle = document.createElement('div');
+    handle.className = 'resize-handle';
+    handle.title = 'Arraste para redimensionar';
+    handle.onmousedown = (e) => {
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = el.w;
+      const startH = el.h;
+
+      document.onmousemove = (moveEvent) => {
+        el.w = Math.max(24, Math.round(startW + (moveEvent.clientX - startX)));
+        el.h = Math.max(24, Math.round(startH + (moveEvent.clientY - startY)));
+        node.style.width = el.w + 'px';
+        node.style.height = el.h + 'px';
+        document.getElementById('p-w').value = el.w;
+        document.getElementById('p-h').value = el.h;
+      };
+
+      document.onmouseup = () => {
+        document.onmousemove = null;
+        document.onmouseup = null;
+        markDirty();
+      };
+    };
+    node.appendChild(handle);
+  }
+
+  function renderArtboard() {
+    const page = pages[currentPageKey];
+    const board = document.getElementById('artboard');
+    applyStageStyles();
+
+    board.innerHTML = '';
+    page.elements.forEach(el => {
+      const node = document.createElement('div');
+      node.dataset.id = el.id;
+      node.className = 'el-node' + (el.id === selectedElementId ? ' selected' : '');
+      node.style.left = el.x + 'px';
+      node.style.top = el.y + 'px';
+      node.style.width = el.w + 'px';
+      node.style.height = el.h + 'px';
+      node.style.backgroundColor = el.bg;
+      node.style.color = el.color;
+      node.style.borderRadius = el.radius;
+      node.style.border = `${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'}`;
+      node.style.fontWeight = el.type === 'button' ? '600' : '400';
+      node.textContent = el.text;
+
+      node.onmousedown = (e) => {
+        if (e.target.classList.contains('resize-handle')) return;
+        e.stopPropagation();
+
+        if (selectedElementId !== el.id) {
+          selectedElementId = el.id;
+          updateSelectionVisuals();
+          renderPropertiesPanel();
+        }
+
+        const startX = e.clientX - el.x;
+        const startY = e.clientY - el.y;
+        let moved = false;
+
+        document.onmousemove = (moveEvent) => {
+          moved = true;
+          el.x = Math.max(0, Math.min(board.clientWidth - el.w, moveEvent.clientX - startX));
+          el.y = Math.max(0, Math.min(board.clientHeight - el.h, moveEvent.clientY - startY));
+          node.style.left = el.x + 'px';
+          node.style.top = el.y + 'px';
+        };
+
+        document.onmouseup = () => {
+          document.onmousemove = null;
+          document.onmouseup = null;
+          if (moved) markDirty();
+        };
+      };
+
+      if (el.id === selectedElementId) {
+        attachResizeHandle(node, el);
+      }
+
+      board.appendChild(node);
+    });
+  }
+
+  function deselectElement(e) {
+    if (e.target.id === 'artboard') {
+      selectedElementId = null;
+      updateSelectionVisuals();
+      renderPropertiesPanel();
+    }
+  }
+
+  function renderPropertiesPanel() {
+    const page = pages[currentPageKey];
+    const el = page.elements.find(item => item.id === selectedElementId);
+    const controls = document.getElementById('prop-controls');
+    const hint = document.getElementById('no-selection-hint');
+
+    if (!el) {
+      controls.style.display = 'none';
+      hint.style.display = 'block';
+      return;
+    }
+
+    controls.style.display = 'flex';
+    hint.style.display = 'none';
+
+    document.getElementById('p-text').value = el.text || '';
+    document.getElementById('p-w').value = el.w;
+    document.getElementById('p-h').value = el.h;
+    document.getElementById('p-bg').value = el.bg && el.bg.startsWith('#') ? el.bg : '#6366f1';
+    document.getElementById('p-color').value = el.color && el.color.startsWith('#') ? el.color : '#111827';
+    document.getElementById('p-radius').value = el.radius || '0px';
+    document.getElementById('p-border-w').value = el.borderWidth || 0;
+    document.getElementById('p-border-color').value = el.borderColor && el.borderColor.startsWith('#') ? el.borderColor : '#94a3b8';
+    document.getElementById('p-action-type').value = el.actionType || 'none';
+
+    populatePageSelect(document.getElementById('p-target-page'), el.targetPage);
+    document.getElementById('p-target-row').style.display = el.actionType === 'redirect' ? 'flex' : 'none';
+
+    const isJsConfigurable = ['toggle-theme', 'font-up', 'font-down'].includes(el.actionType);
+    const jsRow = document.getElementById('p-js-config-row');
+    jsRow.style.display = isJsConfigurable ? 'flex' : 'none';
+    if (isJsConfigurable) {
+      document.getElementById('p-js-summary').textContent = describeJsTargets(page, el);
+    }
+  }
+
+  function describeJsTargets(page, el) {
+    if (el.actionType === 'toggle-theme') {
+      const active = (el.themeTargets || []).filter(t => t.enabled);
+      return active.length ? `${active.length} item(ns) no tema` : 'Nenhum item marcado (clique acima)';
+    }
+    if (el.actionType === 'font-up' || el.actionType === 'font-down') {
+      const list = el.fontTargets || [];
+      return list.length ? `${list.length} elemento(s) selecionado(s)` : 'Todos os textos da tela';
+    }
+    return '';
+  }
+
+  function populatePageSelect(selectEl, selectedKey) {
+    selectEl.innerHTML = '';
+    Object.values(pages).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.key;
+      opt.textContent = `${p.name} (${p.file})`;
+      if (p.key === selectedKey) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  function updateSelectedProp(prop, value) {
+    const page = pages[currentPageKey];
+    const el = page.elements.find(item => item.id === selectedElementId);
+    if (!el) return;
+    el[prop] = value;
+    markDirty();
+
+    const node = document.querySelector(`#artboard .el-node[data-id="${el.id}"]`);
+    if (node) {
+      node.style.width = el.w + 'px';
+      node.style.height = el.h + 'px';
+      node.style.backgroundColor = el.bg;
+      node.style.color = el.color;
+      node.style.borderRadius = el.radius;
+      node.style.border = `${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'}`;
+      const handle = node.querySelector('.resize-handle');
+      node.textContent = el.text;
+      if (handle) node.appendChild(handle);
+    }
+  }
+
+  function updateSelectedActionType(actionType) {
+    updateSelectedProp('actionType', actionType);
+    const page = pages[currentPageKey];
+    const el = page.elements.find(item => item.id === selectedElementId);
+    if (!el) return;
+
+    if (actionType === 'redirect' && !el.targetPage) {
+      const firstOther = Object.keys(pages).find(k => k !== currentPageKey) || currentPageKey;
+      el.targetPage = firstOther;
+    }
+    renderPropertiesPanel();
+
+    // Abre automaticamente o pop-up/spam quando marca mudar tema, aumentar ou diminuir letra!
+    if (['toggle-theme', 'font-up', 'font-down'].includes(actionType)) {
+      openActionConfigModal(currentPageKey, el.id);
+    }
+  }
+
+  function deleteSelectedElement() {
+    if (!selectedElementId) return;
+    const page = pages[currentPageKey];
+    page.elements = page.elements.filter(item => item.id !== selectedElementId);
+    selectedElementId = null;
+    markDirty();
+    renderArtboard();
+    renderPropertiesPanel();
+  }
+
+  // ==================== POP-UP (MODAL) PARA TEMA E FONTE ====================
+  function openActionConfigModal(pageKey, elementId) {
+    const page = pages[pageKey];
+    const el = page ? page.elements.find(item => item.id === elementId) : null;
+    if (!page || !el) return;
+
+    modalContext = { pageKey, elementId };
+    const titleEl = document.getElementById('action-modal-title');
+    const bodyEl = document.getElementById('action-modal-body');
+    bodyEl.innerHTML = '';
+
+    if (el.actionType === 'toggle-theme') {
+      titleEl.textContent = `🎨 Configurar Tema — Botão "${el.text || 'Botão'}"`;
+      const intro = document.createElement('p');
+      intro.className = 'hint';
+      intro.textContent = 'Selecione o fundo da tela e as formas que vão mudar de cor ao clicar neste botão, escolhendo a cor de fundo e da letra de cada um:';
+      bodyEl.appendChild(intro);
+
+      const existingMap = new Map((el.themeTargets || []).map(t => [String(t.targetId), t]));
+
+      // 1. Fundo da própria tela (stage)
+      const stageSaved = existingMap.get('stage');
+      bodyEl.appendChild(createThemeRow({
+        targetId: 'stage',
+        label: `📱 Fundo da Tela (${page.name} — ${page.width}×${page.height})`,
+        enabled: stageSaved ? stageSaved.enabled : true,
+        bg: stageSaved ? stageSaved.bg : (page.bgColor === '#09090b' ? '#f8fafc' : '#09090b'),
+        color: stageSaved ? stageSaved.color : '#0f172a',
+        hideTextColor: true
+      }));
+
+      // 2. Elementos da tela
+      page.elements.forEach(item => {
+        const saved = existingMap.get(String(item.id));
+        bodyEl.appendChild(createThemeRow({
+          targetId: item.id,
+          label: `${getElementIcon(item.type)} ${item.text || '(Sem texto)'} [${item.type}]`,
+          enabled: saved ? saved.enabled : false,
+          bg: saved ? saved.bg : '#1e293b',
+          color: saved ? saved.color : '#ffffff',
+          hideTextColor: false
+        }));
+      });
+    } else if (el.actionType === 'font-up' || el.actionType === 'font-down') {
+      const isUp = el.actionType === 'font-up';
+      titleEl.textContent = isUp
+        ? `🔠 Escolher o que vai AUMENTAR — "${el.text || 'Botão'}"`
+        : `🔡 Escolher o que vai DIMINUIR — "${el.text || 'Botão'}"`;
+
+      const intro = document.createElement('p');
+      intro.className = 'hint';
+      intro.textContent = 'Marque os elementos da tela que terão o tamanho da letra alterado ao clicar (se nenhum for marcado, afeta todos):';
+      bodyEl.appendChild(intro);
+
+      const selectedSet = new Set((el.fontTargets || []).map(Number));
+      page.elements.forEach(item => {
+        const row = document.createElement('label');
+        row.className = 'target-rule-row font-only';
+        row.style.cursor = 'pointer';
+        row.innerHTML = `
+          <input type="checkbox" data-font-target="${item.id}" ${selectedSet.has(item.id) ? 'checked' : ''}>
+          <span>${getElementIcon(item.type)} <strong>${escapeHtml(item.text || '(Sem texto)')}</strong></span>
+          <span class="hint">${item.type}</span>
+        `;
+        bodyEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('action-modal-backdrop').classList.add('open');
+  }
+
+  function createThemeRow({ targetId, label, enabled, bg, color, hideTextColor }) {
+    const row = document.createElement('div');
+    row.className = 'target-rule-row';
+    row.dataset.themeTarget = targetId;
+
+    row.innerHTML = `
+      <input type="checkbox" class="theme-enable" ${enabled ? 'checked' : ''}>
+      <span>${escapeHtml(label)}</span>
+      <label class="color-pair">
+        Fundo
+        <input type="color" class="theme-bg" value="${bg}">
+      </label>
+      <label class="color-pair" style="${hideTextColor ? 'visibility:hidden;' : ''}">
+        Letra
+        <input type="color" class="theme-color" value="${color}">
+      </label>
+    `;
+    return row;
+  }
+
+  function saveActionModalConfig() {
+    const page = pages[modalContext.pageKey];
+    const el = page ? page.elements.find(item => item.id === modalContext.elementId) : null;
+    if (!page || !el) return;
+
+    const bodyEl = document.getElementById('action-modal-body');
+
+    if (el.actionType === 'toggle-theme') {
+      const rules = [];
+      bodyEl.querySelectorAll('[data-theme-target]').forEach(row => {
+        const rawId = row.dataset.themeTarget;
+        const targetId = rawId === 'stage' ? 'stage' : Number(rawId);
+        const enabled = row.querySelector('.theme-enable').checked;
+        const bg = row.querySelector('.theme-bg').value;
+        const color = row.querySelector('.theme-color').value;
+        rules.push({ targetId, enabled, bg, color });
+      });
+      el.themeTargets = rules;
+    } else if (el.actionType === 'font-up' || el.actionType === 'font-down') {
+      const ids = [];
+      bodyEl.querySelectorAll('[data-font-target]').forEach(cb => {
+        if (cb.checked) ids.push(Number(cb.dataset.fontTarget));
+      });
+      el.fontTargets = ids;
+    }
+
+    markDirty();
+    if (currentMode === 'diagrama') {
+      page.customCode = compilePageFiles(page);
+      renderDiagram();
+    } else {
+      renderPropertiesPanel();
+    }
+    closeActionConfigModal();
+  }
+
+  function closeActionConfigModal() {
+    document.getElementById('action-modal-backdrop').classList.remove('open');
+  }
+
+  function getElementIcon(type) {
+    if (type === 'button') return '🔘';
+    if (type === 'circle') return '◯';
+    if (type === 'text') return '📝';
+    return '▭';
+  }
+
+  // ==================== MODO 2: CÓDIGO & NÍVEIS/PASTAS ====================
+  function computeRelativePath(fromHtmlDir, toAssetDir, fileName) {
+    const cleanFile = (fileName || 'file').trim();
+    const cleanAssetDir = (toAssetDir || '').replace(/^\/+|\/+$/g, '');
+    const assetFull = cleanAssetDir ? `${cleanAssetDir}/${cleanFile}` : cleanFile;
+    return fromHtmlDir === 'pages/' ? `../${assetFull}` : assetFull;
+  }
+
+  function computeRelativePageHref(fromHtmlDir, targetPageKey) {
+    const target = pages[targetPageKey];
+    if (!target) return '#';
+    return fromHtmlDir === 'pages/' ? `../${target.file}` : `${fromHtmlDir}${target.file}`;
+  }
+
+  function compilePageFiles(page) {
+    const cssHref = computeRelativePath(structureConfig.htmlDir, structureConfig.cssDir, structureConfig.cssFile);
+    const jsSrc = computeRelativePath(structureConfig.htmlDir, structureConfig.jsDir, structureConfig.jsFile);
+
+    let cssRules = `body {\n  margin: 0;\n  padding: 0;\n  position: relative;\n  width: ${page.width}px;\n  min-height: ${page.height}px;\n  font-family: 'Segoe UI', sans-serif;\n  background-color: ${page.bgColor || '#ffffff'};\n  transition: background-color 0.25s ease, color 0.25s ease;\n}\n`;
+    let bodyNodes = '';
+
+    page.elements.forEach(el => {
+      const cls = `el-${el.id}`;
+      cssRules += `.${cls} {\n  position: absolute;\n  left: ${el.x}px;\n  top: ${el.y}px;\n  width: ${el.w}px;\n  height: ${el.h}px;\n  background-color: ${el.bg};\n  color: ${el.color};\n  border-radius: ${el.radius};\n  border: ${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'};\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  text-decoration: none;\n  font-size: 15px;\n  box-sizing: border-box;\n  transition: background-color 0.25s ease, color 0.25s ease;\n  cursor: ${el.actionType !== 'none' ? 'pointer' : 'default'};\n}\n`;
+
+      const safeText = escapeHtml(el.text || '');
+      if (el.actionType === 'redirect' && el.targetPage) {
+        const href = computeRelativePageHref(structureConfig.htmlDir, el.targetPage);
+        bodyNodes += `  <a href="${href}" id="el-${el.id}" class="${cls}" data-page-link="${el.targetPage}">${safeText}</a>\n`;
+      } else if (el.actionType === 'toggle-theme') {
+        bodyNodes += `  <button type="button" id="el-${el.id}" class="${cls}" onclick="alternarTema(${el.id})">${safeText}</button>\n`;
+      } else if (el.actionType === 'font-up') {
+        bodyNodes += `  <button type="button" id="el-${el.id}" class="${cls}" onclick="alterarFonte(${el.id}, 2)">${safeText}</button>\n`;
+      } else if (el.actionType === 'font-down') {
+        bodyNodes += `  <button type="button" id="el-${el.id}" class="${cls}" onclick="alterarFonte(${el.id}, -2)">${safeText}</button>\n`;
+      } else {
+        const tag = el.type === 'button' ? 'button' : 'div';
+        bodyNodes += `  <${tag} id="el-${el.id}" class="${cls}">${safeText}</${tag}>\n`;
+      }
+    });
+
+    // Serializa configurações de tema e fonte dos botões da página para o JS gerado
+    const themeConfigs = {};
+    const fontConfigs = {};
+    page.elements.forEach(el => {
+      if (el.actionType === 'toggle-theme') {
+        themeConfigs[el.id] = (el.themeTargets || []).filter(t => t.enabled);
+      }
+      if (el.actionType === 'font-up' || el.actionType === 'font-down') {
+        fontConfigs[el.id] = el.fontTargets || [];
+      }
+    });
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(page.name)}</title>
+  <link rel="stylesheet" href="${cssHref}">
+</head>
+<body>
+${bodyNodes}  <script src="${jsSrc}"><\/script>
+</body>
+</html>`;
+
+    const jsCode = `// Script gerado para ${page.file} (${page.width}x${page.height})
+const THEME_CONFIGS = ${JSON.stringify(themeConfigs, null, 2)};
+const FONT_CONFIGS = ${JSON.stringify(fontConfigs, null, 2)};
+const themeActiveState = {};
+
+function alternarTema(btnId) {
+  const rules = THEME_CONFIGS[btnId] || [];
+  const isAtivo = !themeActiveState[btnId];
+  themeActiveState[btnId] = isAtivo;
+
+  rules.forEach(rule => {
+    const targetEl = rule.targetId === 'stage'
+      ? document.body
+      : document.getElementById('el-' + rule.targetId);
+    if (!targetEl) return;
+
+    if (isAtivo) {
+      if (!targetEl.dataset.origBg) targetEl.dataset.origBg = getComputedStyle(targetEl).backgroundColor;
+      if (!targetEl.dataset.origColor) targetEl.dataset.origColor = getComputedStyle(targetEl).color;
+      targetEl.style.backgroundColor = rule.bg;
+      if (rule.targetId !== 'stage') targetEl.style.color = rule.color;
+    } else {
+      if (targetEl.dataset.origBg) targetEl.style.backgroundColor = targetEl.dataset.origBg;
+      if (targetEl.dataset.origColor) targetEl.style.color = targetEl.dataset.origColor;
+    }
+  });
+}
+
+function alterarFonte(btnId, delta) {
+  const targetIds = FONT_CONFIGS[btnId] || [];
+  const elements = targetIds.length > 0
+    ? targetIds.map(id => document.getElementById('el-' + id)).filter(Boolean)
+    : Array.from(document.querySelectorAll('body > div, body > button, body > a'));
+
+  elements.forEach(el => {
+    const current = parseFloat(getComputedStyle(el).fontSize) || 15;
+    const next = Math.max(10, Math.min(48, current + delta));
+    el.style.fontSize = next + 'px';
+  });
+}
+`;
+
+    return { html: htmlDoc, css: cssRules, js: jsCode };
+  }
+
+  function syncCodeFromDesign(forceOverwrite) {
+    const page = pages[currentPageKey];
+    if (!page.customCode || forceOverwrite) {
+      page.customCode = compilePageFiles(page);
+    } else {
+      const cssHref = computeRelativePath(structureConfig.htmlDir, structureConfig.cssDir, structureConfig.cssFile);
+      const jsSrc = computeRelativePath(structureConfig.htmlDir, structureConfig.jsDir, structureConfig.jsFile);
+
+      page.customCode.html = page.customCode.html
+        .replace(/href="[^"]*\.css"/g, `href="${cssHref}"`)
+        .replace(/src="[^"]*\.js"/g, `src="${jsSrc}"`);
+    }
+  }
+
+  function onStructureChange() {
+    structureConfig.htmlDir = document.getElementById('cfg-html-dir').value;
+    structureConfig.cssDir = document.getElementById('cfg-css-dir').value;
+    structureConfig.cssFile = document.getElementById('cfg-css-file').value || 'style.css';
+    structureConfig.jsDir = document.getElementById('cfg-js-dir').value;
+    structureConfig.jsFile = document.getElementById('cfg-js-file').value || 'script.js';
+
+    syncCodeFromDesign(false);
+    renderCodeEditor();
+  }
+
+  function setCodeSubtab(tab) {
+    codeSubtab = tab;
+    ['html', 'css', 'js'].forEach(t => {
+      document.getElementById('subtab-' + t).classList.toggle('active', t === tab);
+    });
+    renderCodeEditor();
+  }
+
+  function renderCodeEditor() {
+    const page = pages[currentPageKey];
+    if (!page.customCode) page.customCode = compilePageFiles(page);
+
+    const cssHref = computeRelativePath(structureConfig.htmlDir, structureConfig.cssDir, structureConfig.cssFile);
+    const jsSrc = computeRelativePath(structureConfig.htmlDir, structureConfig.jsDir, structureConfig.jsFile);
+
+    document.getElementById('resolved-paths-preview').textContent =
+      `HTML: ${structureConfig.htmlDir}${page.file} | CSS: ${cssHref} | JS: ${jsSrc}`;
+
+    document.getElementById('code-editor-textarea').value = page.customCode[codeSubtab];
+  }
+
+  function onManualCodeEdit() {
+    const page = pages[currentPageKey];
+    if (!page.customCode) page.customCode = compilePageFiles(page);
+    page.customCode[codeSubtab] = document.getElementById('code-editor-textarea').value;
+  }
+
+  // ==================== MODO 3: TESTE (LIVE PREVIEW) ====================
+  function renderLivePreview() {
+    const page = pages[currentPageKey];
+    if (!page.customCode) page.customCode = compilePageFiles(page);
+
+    const { html, css, js } = page.customCode;
+
+    const bridgeScript = `
+      <script>
+        document.addEventListener('click', function(e) {
+          const link = e.target.closest('a[data-page-link]');
+          if (link) {
+            e.preventDefault();
+            const targetKey = link.getAttribute('data-page-link');
+            window.parent.postMessage({ type: 'NAVIGATE_PAGE', pageKey: targetKey }, '*');
+          }
+        });
+      <\/script>
+    `;
+
+    const bundledHtml = html
+      .replace(/<link[^>]*rel=["']stylesheet["'][^>]*>/i, `<style>\n${css}\n</style>`)
+      .replace(/<script[^>]*src=["'][^"']*["'][^>]*><\/script>/i, `<script>\n${js}\n<\/script>\n${bridgeScript}`);
+
+    const iframe = document.getElementById('live-preview-frame');
+    iframe.style.width = page.width + 'px';
+    iframe.style.height = page.height + 'px';
+    iframe.srcdoc = bundledHtml;
+
+    document.getElementById('preview-status').textContent =
+      `Testando: ${structureConfig.htmlDir}${page.file} (${page.width}×${page.height}px)`;
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'NAVIGATE_PAGE') {
+      const targetKey = event.data.pageKey;
+      if (pages[targetKey]) {
+        currentPageKey = targetKey;
+        selectedElementId = null;
+        renderPageTabs();
+        renderLivePreview();
+      }
+    }
+  });
+
+  // ==================== MODO 4: DIAGRAMA EM RAIAS ====================
+  function renderDiagram() {
+    const lanesContainer = document.getElementById('diagram-lanes');
+    lanesContainer.innerHTML = '';
+
+    if (!pages[selectedLaneKey]) {
+      selectedLaneKey = currentPageKey;
+    }
+
+    Object.values(pages).forEach(page => {
+      const lane = document.createElement('div');
+      lane.className = 'swimlane' + (page.key === selectedLaneKey ? ' active-lane' : '');
+      lane.onclick = () => {
+        selectedLaneKey = page.key;
+        selectedDiagramBtnId = null;
+        renderDiagram();
+      };
+
+      lane.innerHTML = `
+        <div class="swimlane-header">
+          <span>${escapeHtml(page.name)}</span>
+          <small>${page.file} (${page.width}×${page.height})</small>
+        </div>
+      `;
+
+      const buttons = page.elements.filter(el => el.type === 'button');
+      if (buttons.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = 'Nenhum botão nesta tela.';
+        lane.appendChild(empty);
+      } else {
+        buttons.forEach(btn => {
+          const chip = document.createElement('div');
+          chip.className = 'lane-btn-chip' + (btn.id === selectedDiagramBtnId ? ' selected-btn' : '');
+          chip.onclick = (e) => {
+            e.stopPropagation();
+            selectedLaneKey = page.key;
+            selectedDiagramBtnId = btn.id;
+            renderDiagram();
+          };
+
+          const actionSummary = formatActionSummary(page, btn);
+          chip.innerHTML = `
+            <div><strong>🔘 ${escapeHtml(btn.text || 'Botão sem texto')}</strong></div>
+            <div class="hint" style="margin-top:4px;">${actionSummary}</div>
+          `;
+          lane.appendChild(chip);
+        });
+      }
+
+      lanesContainer.appendChild(lane);
+    });
+
+    renderDiagramActionInspector();
+  }
+
+  function formatActionSummary(page, el) {
+    if (!el.actionType || el.actionType === 'none') return 'Ação: Nenhuma';
+    if (el.actionType === 'redirect') {
+      const dest = pages[el.targetPage];
+      return `➔ Redirecionar para: ${dest ? `${dest.name} (${dest.file})` : 'não definido'}`;
+    }
+    if (el.actionType === 'toggle-theme') {
+      const count = (el.themeTargets || []).filter(t => t.enabled).length;
+      return `🎨 JS: Mudar Tema (${count} item(ns))`;
+    }
+    if (el.actionType === 'font-up') {
+      const count = (el.fontTargets || []).length;
+      return `🔠 JS: Aumentar letra (${count ? count + ' alvo(s)' : 'todos'})`;
+    }
+    if (el.actionType === 'font-down') {
+      const count = (el.fontTargets || []).length;
+      return `🔡 JS: Diminuir letra (${count ? count + ' alvo(s)' : 'todos'})`;
+    }
+    return 'Ação configurada';
+  }
+
+  function renderDiagramActionInspector() {
+    const emptyMsg = document.getElementById('diagram-empty-msg');
+    const controls = document.getElementById('diagram-controls');
+    const lane = pages[selectedLaneKey];
+    const btn = lane ? lane.elements.find(e => e.id === selectedDiagramBtnId) : null;
+
+    if (!btn) {
+      emptyMsg.style.display = 'block';
+      controls.style.display = 'none';
+      return;
+    }
+
+    emptyMsg.style.display = 'none';
+    controls.style.display = 'flex';
+
+    document.getElementById('diag-btn-label').value = `${lane.name} → "${btn.text || 'Botão'}"`;
+    document.getElementById('diag-action-type').value = btn.actionType || 'none';
+
+    const targetWrapper = document.getElementById('diag-target-wrapper');
+    const targetSelect = document.getElementById('diag-target-page');
+    targetWrapper.style.display = btn.actionType === 'redirect' ? 'flex' : 'none';
+    populatePageSelect(targetSelect, btn.targetPage);
+
+    const jsWrapper = document.getElementById('diag-js-config-wrapper');
+    jsWrapper.style.display = ['toggle-theme', 'font-up', 'font-down'].includes(btn.actionType) ? 'flex' : 'none';
+  }
+
+  function onDiagramActionTypeChange(actionType) {
+    const lane = pages[selectedLaneKey];
+    const btn = lane ? lane.elements.find(e => e.id === selectedDiagramBtnId) : null;
+    if (!btn) return;
+
+    btn.actionType = actionType;
+    if (actionType === 'redirect' && !btn.targetPage) {
+      const other = Object.keys(pages).find(k => k !== selectedLaneKey) || selectedLaneKey;
+      btn.targetPage = other;
+    }
+    lane.customCode = compilePageFiles(lane);
+    renderDiagram();
+
+    if (['toggle-theme', 'font-up', 'font-down'].includes(actionType)) {
+      openActionConfigModal(selectedLaneKey, btn.id);
+    }
+  }
+
+  function onDiagramTargetChange(targetKey) {
+    const lane = pages[selectedLaneKey];
+    const btn = lane ? lane.elements.find(e => e.id === selectedDiagramBtnId) : null;
+    if (!btn) return;
+
+    btn.targetPage = targetKey;
+    lane.customCode = compilePageFiles(lane);
+    renderDiagram();
+  }
+
+  // ==================== UTILITÁRIOS ====================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Inicialização
+  renderPageTabs();
+  renderToolLibrary();
+  renderArtboard();
+  renderPropertiesPanel();
+</script>
+</body>
+</html>
