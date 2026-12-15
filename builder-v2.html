@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BuilderJS v3 — Tela Configurável, Temas e Ações JS</title>
+<title>BuilderJS v7 — Span Container com Filhos, Moldura com Recorte e Breakpoints</title>
 <style>
   :root {
     --bg-app: #141418;
@@ -34,7 +34,6 @@
     overflow: hidden;
   }
 
-  /* Topo */
   header {
     height: 54px;
     background: #101014;
@@ -43,7 +42,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 16px;
-    gap: 12px;
+    gap: 10px;
   }
 
   .brand {
@@ -88,6 +87,13 @@
     font-weight: 600;
   }
 
+  button.viewport-active {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+    color: #041d29;
+    font-weight: 700;
+  }
+
   button.save-btn {
     background: var(--success);
     border-color: var(--success);
@@ -101,6 +107,13 @@
     color: #1f1300;
   }
 
+  button.export-btn {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+    color: #041d29;
+    font-weight: 700;
+  }
+
   button.danger {
     border-color: #ef4444;
     color: #fca5a5;
@@ -110,7 +123,6 @@
     background: rgba(239, 68, 68, 0.15);
   }
 
-  /* Layout principal */
   .workspace {
     display: flex;
     flex: 1;
@@ -131,7 +143,7 @@
 
   /* ================= MODO 1: FORMAS ================= */
   .sidebar-left {
-    width: 235px;
+    width: 245px;
     background: var(--bg-panel);
     border-right: 1px solid var(--border);
     padding: 14px;
@@ -186,7 +198,7 @@
   }
 
   .stage-toolbar {
-    min-height: 46px;
+    min-height: 48px;
     background: #191920;
     border-bottom: 1px solid var(--border);
     padding: 6px 14px;
@@ -199,6 +211,32 @@
     color: var(--muted);
   }
 
+  .span-editing-banner {
+    display: none;
+    background: rgba(16, 185, 129, 0.16);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+    padding: 7px 14px;
+    font-size: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .span-editing-banner.active {
+    display: flex;
+  }
+
+  .viewport-switcher {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #111116;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
   .stage-size-controls {
     display: flex;
     align-items: center;
@@ -206,8 +244,8 @@
     color: var(--text);
   }
 
-  .stage-size-controls input {
-    width: 62px;
+  .stage-size-controls input[type="number"] {
+    width: 58px;
     background: var(--bg-card);
     border: 1px solid var(--border);
     color: var(--text);
@@ -226,14 +264,15 @@
   }
 
   #artboard {
-    width: 360px;
-    height: 620px;
+    width: 820px;
+    height: 500px;
     position: relative;
-    background-color: #ffffff;
+    background-color: #09090b;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     border-radius: 8px;
     flex-shrink: 0;
     overflow: hidden;
+    transition: width 0.2s ease, height 0.2s ease;
   }
 
   #artboard.grid-bg {
@@ -255,6 +294,15 @@
     overflow: hidden;
   }
 
+  .el-node.span-container-node {
+    border-style: dashed !important;
+    z-index: 2;
+  }
+
+  .el-node.child-of-open-span {
+    z-index: 5;
+  }
+
   .el-node:active {
     cursor: grabbing;
   }
@@ -262,6 +310,19 @@
   .el-node.selected {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+
+  .span-tag-badge {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    pointer-events: none;
   }
 
   .resize-handle {
@@ -274,11 +335,11 @@
     border: 2px solid #fff;
     border-radius: 2px;
     cursor: nwse-resize;
-    z-index: 10;
+    z-index: 15;
   }
 
   .sidebar-right {
-    width: 280px;
+    width: 290px;
     background: var(--bg-panel);
     border-left: 1px solid var(--border);
     padding: 14px;
@@ -293,6 +354,15 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--muted);
+  }
+
+  .viewport-badge-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    color: #7dd3fc;
   }
 
   .prop-row {
@@ -381,11 +451,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .file-subtabs-left {
     display: flex;
     gap: 6px;
+    align-items: center;
   }
 
   .code-textarea {
@@ -407,7 +479,7 @@
     border-color: var(--accent);
   }
 
-  /* ================= MODO 3: TESTE (LIVE PREVIEW) ================= */
+  /* ================= MODO 3: TESTE ================= */
   .preview-container {
     flex: 1;
     display: flex;
@@ -448,107 +520,171 @@
     background: #ffffff;
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
     flex-shrink: 0;
+    transition: width 0.25s ease, height 0.25s ease;
   }
 
-  /* ================= MODO 4: DIAGRAMA (RAIAS) ================= */
-  .diagram-layout {
+  /* ================= MODO 4: DIAGRAMA ================= */
+  .diagram-workspace {
+    display: flex;
     flex: 1;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .diagram-left-palette {
+    width: 225px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    background: radial-gradient(#2c2c38 1px, transparent 1px);
-    background-size: 20px 20px;
-    padding: 18px;
-    gap: 16px;
-    overflow: auto;
+    gap: 10px;
+    overflow-y: auto;
   }
 
-  .lanes-row {
+  .diagram-left-palette h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+
+  .palette-drag-item {
     display: flex;
-    gap: 16px;
-    align-items: flex-start;
-    overflow-x: auto;
-    padding-bottom: 8px;
-  }
-
-  .swimlane {
-    min-width: 260px;
-    max-width: 280px;
-    background: var(--bg-panel);
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    cursor: pointer;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    cursor: grab;
+    font-size: 12.5px;
     transition: 0.15s ease;
   }
 
-  .swimlane:hover {
-    border-color: #4b5563;
-  }
-
-  .swimlane.active-lane {
+  .palette-drag-item:hover {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+    background: #2b2b38;
   }
 
-  .swimlane-header {
+  .diagram-main-col {
+    flex: 1;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .diagram-topbar {
+    height: 44px;
+    background: #181820;
     border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-    margin-bottom: 10px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
   }
 
-  .swimlane-header span {
-    font-weight: 700;
-    color: #c7d2fe;
-    font-size: 13.5px;
+  .breadcrumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
-  .swimlane-header small {
+  #diagram-desktop {
+    flex: 1;
+    position: relative;
+    background-color: #16161d;
+    background-image: radial-gradient(#2d2d3b 1px, transparent 1px);
+    background-size: 22px 22px;
+    overflow: auto;
+  }
+
+  .desktop-icon {
+    position: absolute;
+    width: 106px;
+    padding: 10px 6px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: grab;
+    user-select: none;
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .desktop-icon:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .desktop-icon.selected {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: var(--accent);
+  }
+
+  .desktop-icon.drop-target {
+    background: rgba(16, 185, 129, 0.22);
+    border: 2px dashed var(--success);
+    transform: scale(1.06);
+  }
+
+  .icon-label {
+    font-size: 12px;
+    text-align: center;
+    color: var(--text);
+    word-break: break-word;
+    line-height: 1.25;
+    max-width: 96px;
+  }
+
+  .icon-badge {
+    font-size: 10px;
     color: var(--muted);
-    font-size: 11px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 1px 6px;
+    border-radius: 10px;
   }
 
-  .lane-btn-chip {
+  .diagram-bottom-drawer {
+    min-height: 145px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-pill {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-left: 3px solid var(--success);
+    padding: 6px 10px;
     border-radius: 6px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
     font-size: 12px;
     cursor: pointer;
   }
 
-  .lane-btn-chip.selected-btn {
+  .btn-pill.active {
+    background: rgba(16, 185, 129, 0.16);
     border-color: var(--success);
-    background: rgba(16, 185, 129, 0.12);
   }
 
-  .action-inspector {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: flex-end;
-  }
-
-  .action-inspector h4 {
-    width: 100%;
-    font-size: 13px;
-    color: #a5b4fc;
-  }
-
-  /* ================= MODAL / SPAM DE CONFIGURAÇÃO DE AÇÃO JS ================= */
+  /* ================= MODAIS ================= */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(0, 0, 0, 0.75);
     z-index: 200;
     justify-content: center;
     align-items: center;
@@ -565,7 +701,7 @@
     border-radius: 12px;
     width: 680px;
     max-width: 96vw;
-    max-height: 88vh;
+    max-height: 90vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -630,6 +766,75 @@
     cursor: pointer;
   }
 
+  .export-option-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .export-option-card:hover {
+    border-color: var(--accent);
+  }
+
+  .dropzone-box {
+    border: 2px dashed var(--border);
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .dropzone-box:hover,
+  .dropzone-box.drag-over {
+    border-color: var(--accent);
+    background: rgba(99, 102, 241, 0.1);
+  }
+
+  .crop-stage-wrap {
+    background: #0d0d12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .crop-viewport-box {
+    position: relative;
+    overflow: hidden;
+    background: #181822;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    cursor: grab;
+    user-select: none;
+  }
+
+  .crop-viewport-box:active {
+    cursor: grabbing;
+  }
+
+  .crop-window-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #93c5fd;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    pointer-events: none;
+    border: 1px solid rgba(147, 197, 253, 0.35);
+  }
+
   .hint {
     font-size: 11.5px;
     color: var(--muted);
@@ -642,7 +847,6 @@
 <header>
   <div class="brand">⚡ BuilderJS</div>
 
-  <!-- Modos Principais -->
   <div class="mode-tabs">
     <button id="mode-formas" class="active" onclick="setMode('formas')">🎨 Formas</button>
     <button id="mode-codigo" onclick="setMode('codigo')">💻 Código</button>
@@ -650,8 +854,10 @@
     <button id="mode-diagrama" onclick="setMode('diagrama')">🔀 Diagrama</button>
   </div>
 
-  <!-- Páginas em Memória -->
-  <div class="page-tabs" id="page-tabs-container"></div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <div class="page-tabs" id="page-tabs-container"></div>
+    <button class="export-btn" onclick="openExportModal()">⬇️ Exportar / Baixar</button>
+  </div>
 </header>
 
 <div class="workspace">
@@ -663,7 +869,7 @@
         type="text"
         id="tool-search"
         class="search-input"
-        placeholder="Buscar forma, texto ou botão..."
+        placeholder="Buscar forma, span, moldura..."
         oninput="renderToolLibrary()"
       >
       <div id="tool-library"></div>
@@ -672,16 +878,25 @@
     </aside>
 
     <div class="stage-wrapper">
+      <div id="span-editing-banner" class="span-editing-banner">
+        <span id="span-editing-banner-text">📦 Editando Span aberto: formas, textos e molduras criados agora pertencem a ele.</span>
+        <button type="button" onclick="closeSpanEditingMode()">🔒 Fechar Span e Salvar Filhos</button>
+      </div>
+
       <div class="stage-toolbar">
+        <div class="viewport-switcher">
+          <button id="vp-desktop" class="viewport-active" onclick="setActiveViewport('desktop')">🖥️ Padrão PC</button>
+          <button id="vp-mobile" onclick="setActiveViewport('mobile')">📱 Padrão Mobile</button>
+          <button onclick="copyDesktopToMobile()" title="Copiar posições do PC para o Mobile">🔄 Copiar PC → Mobile</button>
+        </div>
+
         <div class="stage-size-controls">
           <span>Tela:</span>
-          <input type="number" id="stage-w-input" min="200" max="1920" value="360" onchange="updateStageSize()">
+          <input type="number" id="stage-w-input" min="200" max="1920" value="820" onchange="updateStageSize()">
           <span>×</span>
-          <input type="number" id="stage-h-input" min="200" max="1920" value="620" onchange="updateStageSize()">
-          <button onclick="applyStagePreset(360, 620)" title="Tamanho App Mobile">📱 App</button>
-          <button onclick="applyStagePreset(820, 500)" title="Tamanho Desktop">🖥️ Web</button>
+          <input type="number" id="stage-h-input" min="200" max="1920" value="500" onchange="updateStageSize()">
           <span>Fundo:</span>
-          <input type="color" id="stage-bg-input" value="#ffffff" oninput="updateStageBg(this.value)">
+          <input type="color" id="stage-bg-input" value="#09090b" oninput="updateStageBg(this.value)">
         </div>
 
         <div style="display:flex; gap:6px; align-items:center;">
@@ -698,50 +913,84 @@
 
     <aside class="sidebar-right" id="prop-sidebar">
       <h3>Propriedades do Elemento</h3>
-      <p class="hint" id="no-selection-hint">Clique em um elemento no palco para editar borda, cor, tamanho, texto e ação.</p>
+      <div class="viewport-badge-pill" id="prop-viewport-indicator">Editando layout: 🖥️ Padrão PC</div>
+      <p class="hint" id="no-selection-hint">Clique em um elemento no palco para editar. Em molduras de imagem, dê 2 cliques para escolher imagem e recortar.</p>
 
       <div id="prop-controls" style="display:none; flex-direction:column; gap:10px;">
-        <div class="prop-row">
-          <label>Texto</label>
-          <input type="text" id="p-text" oninput="updateSelectedProp('text', this.value)">
+        <!-- Controles exclusivos de Contêiner / Span -->
+        <div class="prop-row" id="p-span-container-box" style="display:none; gap:6px; background:#23232e; padding:8px; border-radius:8px; border:1px solid #3c3c4f;">
+          <strong style="color:#6ee7b7; font-size:11.5px;">📦 Controle do &lt;span&gt;</strong>
+          <button type="button" id="btn-toggle-span-open" class="active" onclick="toggleSpanOpenState()">
+            🔓 Abrir Span para Editar Filhos
+          </button>
+          <span class="hint" id="p-span-children-count">0 elemento(s) dentro deste span</span>
+        </div>
+
+        <!-- Vincular elemento existente a um Span -->
+        <div class="prop-row" id="p-owner-span-row">
+          <label>Pertence ao &lt;span&gt; (fecha junto com ele)</label>
+          <select id="p-owner-span-select" onchange="updateElementOwnerSpan(this.value)"></select>
+        </div>
+
+        <div class="prop-row" id="p-text-row">
+          <label>Texto / Rótulo</label>
+          <input type="text" id="p-text" oninput="updateSelectedSharedProp('text', this.value)">
+        </div>
+
+        <div class="prop-row" id="p-image-controls" style="display:none; gap:6px;">
+          <button type="button" class="active" onclick="openImageCropModal(currentPageKey, selectedElementId)">
+            🖼️ Imagem e Janela de Recorte (2x Clique)
+          </button>
+          <span class="hint" id="p-image-summary"></span>
+        </div>
+
+        <div class="prop-grid-2">
+          <div class="prop-row">
+            <label>Posição X (px)</label>
+            <input type="number" id="p-x" min="0" oninput="updateSelectedLayoutProp('x', Number(this.value))">
+          </div>
+          <div class="prop-row">
+            <label>Posição Y (px)</label>
+            <input type="number" id="p-y" min="0" oninput="updateSelectedLayoutProp('y', Number(this.value))">
+          </div>
         </div>
 
         <div class="prop-grid-2">
           <div class="prop-row">
             <label>Largura (px)</label>
-            <input type="number" id="p-w" min="20" oninput="updateSelectedProp('w', Number(this.value))">
+            <input type="number" id="p-w" min="20" oninput="updateSelectedLayoutProp('w', Number(this.value))">
           </div>
           <div class="prop-row">
             <label>Altura (px)</label>
-            <input type="number" id="p-h" min="20" oninput="updateSelectedProp('h', Number(this.value))">
+            <input type="number" id="p-h" min="20" oninput="updateSelectedLayoutProp('h', Number(this.value))">
           </div>
         </div>
 
         <div class="prop-grid-2">
           <div class="prop-row">
             <label>Cor de Fundo</label>
-            <input type="color" id="p-bg" oninput="updateSelectedProp('bg', this.value)">
+            <input type="color" id="p-bg" oninput="updateSelectedSharedProp('bg', this.value)">
           </div>
           <div class="prop-row">
             <label>Cor do Texto</label>
-            <input type="color" id="p-color" oninput="updateSelectedProp('color', this.value)">
+            <input type="color" id="p-color" oninput="updateSelectedSharedProp('color', this.value)">
           </div>
         </div>
 
         <div class="prop-grid-2">
           <div class="prop-row">
-            <label>Borda / Raio</label>
-            <input type="text" id="p-radius" placeholder="8px ou 50%" oninput="updateSelectedProp('radius', this.value)">
+            <label>Formato / Raio Borda</label>
+            <input type="text" id="p-radius" placeholder="0px, 12px ou 50%" oninput="updateSelectedSharedProp('radius', this.value)">
           </div>
           <div class="prop-row">
             <label>Espessura Borda</label>
-            <input type="number" id="p-border-w" min="0" max="20" oninput="updateSelectedProp('borderWidth', Number(this.value))">
+            <input type="number" id="p-border-w" min="0" max="20" oninput="updateSelectedSharedProp('borderWidth', Number(this.value))">
           </div>
         </div>
 
         <div class="prop-row">
           <label>Cor da Borda</label>
-          <input type="color" id="p-border-color" oninput="updateSelectedProp('borderColor', this.value)">
+          <input type="color" id="p-border-color" oninput="updateSelectedSharedProp('borderColor', this.value)">
         </div>
 
         <div class="prop-row">
@@ -752,12 +1001,19 @@
             <option value="toggle-theme">JS: Mudar Tema / Cores</option>
             <option value="font-up">JS: Aumentar tamanho da letra</option>
             <option value="font-down">JS: Diminuir tamanho da letra</option>
+            <option value="open-span">JS: Abrir / Fechar &lt;span&gt; + Filhos</option>
           </select>
         </div>
 
         <div class="prop-row" id="p-target-row" style="display:none;">
           <label>Página de Destino</label>
-          <select id="p-target-page" onchange="updateSelectedProp('targetPage', this.value)"></select>
+          <select id="p-target-page" onchange="updateSelectedSharedProp('targetPage', this.value)"></select>
+        </div>
+
+        <div class="prop-row" id="p-span-action-row" style="display:none; gap:6px;">
+          <label>Qual &lt;span&gt; este botão abre/fecha?</label>
+          <select id="p-target-span-select" onchange="updateSelectedSharedProp('targetSpanId', Number(this.value) || null)"></select>
+          <span class="hint">Ao clicar no botão, o &lt;span&gt; e todos os elementos dentro dele abrem e fecham juntos.</span>
         </div>
 
         <div class="prop-row" id="p-js-config-row" style="display:none;">
@@ -776,7 +1032,7 @@
       <aside class="code-config-sidebar">
         <h3>Estrutura de Pastas e Níveis</h3>
         <p class="hint">
-          Altere onde ficam HTML, CSS e JS. Os caminhos nos links/imports se ajustam automaticamente no código gerado.
+          O CSS gerado contém o padrão <strong>Desktop (PC)</strong> e o bloco <strong>@media (max-width: 768px)</strong> para Mobile, agrupando <code>&lt;span&gt;</code> e seus elementos filhos.
         </p>
 
         <div class="path-card">
@@ -813,14 +1069,16 @@
         </div>
 
         <button onclick="syncCodeFromDesign(true)">🔄 Regenerar a partir do Palco</button>
+        <button class="export-btn" onclick="openExportModal()">⬇️ Baixar / Salvar no PC</button>
       </aside>
 
       <div class="code-editor-area">
         <div class="file-subtabs">
           <div class="file-subtabs-left">
             <button id="subtab-html" class="active" onclick="setCodeSubtab('html')">HTML</button>
-            <button id="subtab-css" onclick="setCodeSubtab('css')">CSS</button>
+            <button id="subtab-css" onclick="setCodeSubtab('css')">CSS (PC + Mobile)</button>
             <button id="subtab-js" onclick="setCodeSubtab('js')">JS</button>
+            <button id="subtab-json" onclick="setCodeSubtab('json')">JSON (Dados)</button>
           </div>
           <span class="hint" id="resolved-paths-preview"></span>
         </div>
@@ -830,13 +1088,15 @@
     </div>
   </section>
 
-  <!-- ==================== 3. MODO TESTE (LIVE PREVIEW) ==================== -->
+  <!-- ==================== 3. MODO TESTE ==================== -->
   <section id="panel-teste" class="view-panel">
     <div class="preview-container">
       <div class="preview-bar">
         <span id="preview-status">Live Preview ativo</span>
         <div style="display:flex; gap:8px;">
-          <button onclick="renderLivePreview()">↻ Recarregar Preview</button>
+          <button id="prev-vp-desktop" class="viewport-active" onclick="setPreviewViewport('desktop')">🖥️ Testar no PC</button>
+          <button id="prev-vp-mobile" onclick="setPreviewViewport('mobile')">📱 Testar no Mobile</button>
+          <button onclick="renderLivePreview()">↻ Recarregar</button>
         </div>
       </div>
       <div class="preview-viewport">
@@ -845,49 +1105,99 @@
     </div>
   </section>
 
-  <!-- ==================== 4. MODO DIAGRAMA (RAIAS) ==================== -->
+  <!-- ==================== 4. MODO DIAGRAMA ==================== -->
   <section id="panel-diagrama" class="view-panel">
-    <div class="diagram-layout">
-      <div>
-        <h3 style="margin-bottom:4px;">Mapa de Fluxo em Raias por Página</h3>
-        <p class="hint">
-          Clique na raia de uma página para ver seus botões, selecione um botão e configure a ação e os elementos afetados.
-        </p>
-      </div>
+    <div class="diagram-workspace">
+      <aside class="diagram-left-palette">
+        <h4>Criar no Explorador</h4>
+        <p class="hint">Clique ou arraste para o quadro ao lado. Arraste um arquivo sobre uma pasta para guardá-lo dentro dela.</p>
 
-      <div class="lanes-row" id="diagram-lanes"></div>
+        <div class="palette-drag-item" draggable="true" ondragstart="onPaletteDragStart(event, 'folder')" onclick="createExplorerItem('folder')">
+          <span id="palette-icon-folder"></span>
+          <div>
+            <strong>Nova Pasta</strong>
+            <div class="hint">Organizar arquivos</div>
+          </div>
+        </div>
 
-      <div class="action-inspector" id="diagram-action-box">
-        <h4>Configuração de Ação do Botão</h4>
-        <p class="hint" id="diagram-empty-msg">Clique em uma raia e selecione um botão para configurar sua ação.</p>
+        <div class="palette-drag-item" draggable="true" ondragstart="onPaletteDragStart(event, 'css')" onclick="createExplorerItem('css')">
+          <span id="palette-icon-css"></span>
+          <div>
+            <strong>Arquivo CSS</strong>
+            <div class="hint">Folha de estilos</div>
+          </div>
+        </div>
 
-        <div id="diagram-controls" style="display:none; gap:14px; flex-wrap:wrap; align-items:flex-end; width:100%;">
-          <div class="prop-row" style="min-width:210px;">
-            <label>Botão Selecionado</label>
-            <input type="text" id="diag-btn-label" disabled>
+        <div class="palette-drag-item" draggable="true" ondragstart="onPaletteDragStart(event, 'js')" onclick="createExplorerItem('js')">
+          <span id="palette-icon-js"></span>
+          <div>
+            <strong>Arquivo JS</strong>
+            <div class="hint">Lógica e ações</div>
+          </div>
+        </div>
+
+        <div class="palette-drag-item" draggable="true" ondragstart="onPaletteDragStart(event, 'json')" onclick="createExplorerItem('json')">
+          <span id="palette-icon-json"></span>
+          <div>
+            <strong>Arquivo JSON</strong>
+            <div class="hint">Dados do projeto</div>
+          </div>
+        </div>
+
+        <hr style="border-color: var(--border);">
+        <button onclick="renameSelectedExplorerItem()">✏️ Renomear Selecionado</button>
+        <button class="danger" onclick="deleteSelectedExplorerItem()">🗑️ Excluir Item</button>
+      </aside>
+
+      <div class="diagram-main-col">
+        <div class="diagram-topbar">
+          <div class="breadcrumb-bar" id="explorer-breadcrumb"></div>
+          <span class="hint">💡 Arraste arquivos para dentro de pastas • 2 cliques abre a pasta</span>
+        </div>
+
+        <div
+          id="diagram-desktop"
+          ondragover="event.preventDefault()"
+          ondrop="onDesktopDrop(event)"
+          onclick="deselectExplorerItem(event)"
+        ></div>
+
+        <div class="diagram-bottom-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong id="drawer-title" style="font-size:13px; color:#a5b4fc;">Selecione um arquivo .html para ver e configurar seus botões</strong>
+            <span class="hint" id="drawer-path-info"></span>
           </div>
 
-          <div class="prop-row" style="min-width:220px;">
-            <label>1. Escolha a Função / Ação</label>
-            <select id="diag-action-type" onchange="onDiagramActionTypeChange(this.value)">
-              <option value="none">Sem ação</option>
-              <option value="redirect">Redirecionar para página</option>
-              <option value="toggle-theme">JS: Mudar Tema / Cores</option>
-              <option value="font-up">JS: Aumentar tamanho da letra</option>
-              <option value="font-down">JS: Diminuir tamanho da letra</option>
-            </select>
-          </div>
+          <div class="btn-chips-row" id="drawer-btn-list"></div>
 
-          <div class="prop-row" id="diag-target-wrapper" style="min-width:210px; display:none;">
-            <label>2. Página de Destino</label>
-            <select id="diag-target-page" onchange="onDiagramTargetChange(this.value)"></select>
-          </div>
+          <div id="drawer-action-editor" style="display:none; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="prop-row" style="min-width:200px;">
+              <label>Função / Ação do Botão</label>
+              <select id="diag-action-type" onchange="onDiagramActionTypeChange(this.value)">
+                <option value="none">Sem ação</option>
+                <option value="redirect">Redirecionar para página</option>
+                <option value="toggle-theme">JS: Mudar Tema / Cores</option>
+                <option value="font-up">JS: Aumentar tamanho da letra</option>
+                <option value="font-down">JS: Diminuir tamanho da letra</option>
+                <option value="open-span">JS: Abrir / Fechar &lt;span&gt; + Filhos</option>
+              </select>
+            </div>
 
-          <div class="prop-row" id="diag-js-config-wrapper" style="display:none;">
-            <label>2. Elementos Afetados</label>
-            <button type="button" class="active" onclick="openActionConfigModal(selectedLaneKey, selectedDiagramBtnId)">
-              ⚙️ Selecionar Formas e Cores
-            </button>
+            <div class="prop-row" id="diag-target-wrapper" style="min-width:200px; display:none;">
+              <label>Página de Destino</label>
+              <select id="diag-target-page" onchange="onDiagramTargetChange(this.value)"></select>
+            </div>
+
+            <div class="prop-row" id="diag-span-wrapper" style="min-width:220px; display:none;">
+              <label>Span Alvo</label>
+              <select id="diag-target-span" onchange="onDiagramTargetSpanChange(this.value)"></select>
+            </div>
+
+            <div class="prop-row" id="diag-js-config-wrapper" style="display:none;">
+              <button type="button" class="active" onclick="openActionConfigModal(selectedDiagramPageKey, selectedDiagramBtnId)">
+                ⚙️ Selecionar Formas e Cores
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -896,7 +1206,59 @@
 
 </div>
 
-<!-- ==================== MODAL (POP-UP) DE CONFIGURAÇÃO DE AÇÃO JS ==================== -->
+<!-- ==================== MODAL DE MOLDURA / RECORTE DE IMAGEM ==================== -->
+<div id="image-crop-modal-backdrop" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong id="crop-modal-title">🖼️ Moldura de Imagem e Janela de Visibilidade (Recorte)</strong>
+      <button onclick="closeImageCropModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div
+        id="crop-dropzone"
+        class="dropzone-box"
+        onclick="document.getElementById('crop-file-input').click()"
+        ondragover="event.preventDefault(); this.classList.add('drag-over');"
+        ondragleave="this.classList.remove('drag-over');"
+        ondrop="onCropFileDrop(event)"
+      >
+        <strong>Arraste e solte aqui uma imagem (.PNG, .JPG, .JPEG, .WEBP)</strong>
+        <div class="hint">ou clique para escolher um arquivo do seu computador</div>
+        <input type="file" id="crop-file-input" accept="image/png,image/jpeg,image/webp,image/*" style="display:none;" onchange="onCropFileInputChange(event)">
+      </div>
+
+      <div class="prop-row">
+        <label>Ou cole o link / URL da imagem (PNG ou JPG)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="url" id="crop-url-input" placeholder="https://exemplo.com/imagem.jpg" style="flex:1;" oninput="onCropUrlChange(this.value)">
+          <button type="button" onclick="onCropUrlChange(document.getElementById('crop-url-input').value)">Carregar Link</button>
+        </div>
+      </div>
+
+      <div class="crop-stage-wrap">
+        <span class="hint">Arraste a imagem dentro da moldura para escolher o recorte que ficará visível:</span>
+        <div id="crop-viewport-box" class="crop-viewport-box" onmousedown="startCropPan(event)">
+          <img id="crop-preview-img" alt="Prévia do recorte" draggable="false" style="position:absolute; max-width:none; pointer-events:none;">
+          <div class="crop-window-badge">Janela visível</div>
+        </div>
+
+        <div style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span>Zoom da imagem</span>
+            <span id="crop-zoom-label">100%</span>
+          </div>
+          <input type="range" id="crop-zoom-slider" min="100" max="300" value="100" oninput="onCropZoomChange(Number(this.value))">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeImageCropModal()">Cancelar</button>
+      <button class="save-btn" onclick="saveImageCropModal()">✔ Aplicar Imagem e Recorte</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL DE CONFIGURAÇÃO DE AÇÃO JS ==================== -->
 <div id="action-modal-backdrop" class="modal-backdrop">
   <div class="modal-card">
     <div class="modal-header">
@@ -911,13 +1273,73 @@
   </div>
 </div>
 
+<!-- ==================== MODAL DE EXPORTAÇÃO ==================== -->
+<div id="export-modal-backdrop" class="modal-backdrop">
+  <div class="modal-card" style="width:520px;">
+    <div class="modal-header">
+      <strong>⬇️ Exportar / Salvar Projeto no Computador</strong>
+      <button onclick="closeExportModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint">Escolha como deseja gerar os arquivos. Inclui <code>&lt;span&gt;</code> com seus elementos filhos, molduras com recorte e layouts separados para <strong>PC</strong> e <strong>Mobile</strong>.</p>
+
+      <label class="export-option-card">
+        <input type="radio" name="export-mode" value="bundle" checked style="margin-top:3px;">
+        <div>
+          <strong>📦 Arquivo Único (.html completo)</strong>
+          <div class="hint">Gera um único arquivo HTML com CSS responsivo (PC + Mobile) e JS embutidos.</div>
+        </div>
+      </label>
+
+      <label class="export-option-card">
+        <input type="radio" name="export-mode" value="separated" style="margin-top:3px;">
+        <div>
+          <strong>🗂️ Arquivos Separados (.html, .css, .js e .json)</strong>
+          <div class="hint">Salva cada arquivo separadamente criando a estrutura de pastas configurada no Explorador/Código.</div>
+        </div>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeExportModal()">Cancelar</button>
+      <button class="export-btn" onclick="executeExport()">💾 Escolher Local e Salvar</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // ==================== ESTADO GLOBAL ====================
+  // ==================== ÍCONES SVG ====================
+  function getFileSvgIcon(kind, size = 44) {
+    if (kind === 'folder') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+        <path d="M4 12C4 9.79 5.79 8 8 8H18L22 12H40C42.21 12 44 13.79 44 16V36C44 38.21 42.21 40 40 40H8C5.79 40 4 38.21 4 36V12Z" fill="#F59E0B"/>
+        <path d="M4 17H44V36C44 38.21 42.21 40 40 40H8C5.79 40 4 38.21 4 36V17Z" fill="#FBBF24"/>
+      </svg>`;
+    }
+
+    const badgeMap = {
+      html: { bg: '#EA580C', label: '</>' },
+      css:  { bg: '#2563EB', label: 'CSS' },
+      js:   { bg: '#EAB308', label: 'JS'  },
+      json: { bg: '#CA8A04', label: 'Js'  }
+    };
+    const cfg = badgeMap[kind] || badgeMap.html;
+
+    return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+      <path d="M10 4H29L38 13V42C38 43.1 37.1 44 36 44H10C8.9 44 8 43.1 8 42V6C8 4.9 8.9 4 10 4Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+      <path d="M29 4V13H38" fill="#E2E8F0"/>
+      <rect x="11" y="24" width="24" height="14" rx="3" fill="${cfg.bg}"/>
+      <text x="23" y="34" text-anchor="middle" fill="${kind === 'js' ? '#111827' : '#FFFFFF'}" font-family="Segoe UI, sans-serif" font-weight="800" font-size="10">${cfg.label}</text>
+    </svg>`;
+  }
+
+  // ==================== BARRA LATERAL DE FORMAS (INCLUI CONTÊINER / SPAN) ====================
   const TOOL_ITEMS = [
     { id: 'rect', label: 'Retângulo', icon: '▭', category: 'Formas', type: 'rect', w: 180, h: 100, bg: '#e2e8f0', color: '#0f172a', radius: '8px', text: 'Bloco' },
     { id: 'circle', label: 'Círculo', icon: '◯', category: 'Formas', type: 'circle', w: 120, h: 120, bg: '#dbeafe', color: '#1e3a8a', radius: '50%', text: 'Círculo' },
-    { id: 'text', label: 'Caixa de Texto', icon: 'T', category: 'Tipografia', type: 'text', w: 220, h: 46, bg: 'transparent', color: '#111827', radius: '0px', text: 'Digite seu texto aqui' },
-    { id: 'button', label: 'Botão', icon: '▢', category: 'Controles', type: 'button', w: 180, h: 44, bg: '#6366f1', color: '#ffffff', radius: '8px', text: 'Novo Botão', actionType: 'none', targetPage: '' }
+    { id: 'image-frame', label: 'Moldura Imagem', icon: '🖼️', category: 'Formas', type: 'image', w: 220, h: 150, bg: '#1e293b', color: '#cbd5e1', radius: '12px', text: '2x clique: imagem / recorte' },
+    { id: 'span-box', label: 'Contêiner / Span', icon: '📦', category: 'Contêineres', type: 'span', w: 320, h: 240, bg: '#ffffff', color: '#0f172a', radius: '14px', text: 'Span Detalhes' },
+    { id: 'text', label: 'Caixa de Texto', icon: 'T', category: 'Tipografia', type: 'text', w: 220, h: 42, bg: 'transparent', color: '#111827', radius: '0px', text: 'Digite seu texto aqui' },
+    { id: 'button', label: 'Botão', icon: '▢', category: 'Controles', type: 'button', w: 180, h: 44, bg: '#ea580c', color: '#ffffff', radius: '22px', text: 'Novo Botão', actionType: 'none', targetPage: '' }
   ];
 
   const structureConfig = {
@@ -928,55 +1350,69 @@
     jsFile: 'script.js'
   };
 
-  // Cada página tem sua própria largura, altura e cor de fundo da tela!
   let pages = {
     index: {
       key: 'index',
       name: 'Home',
       file: 'index.html',
-      width: 360,
-      height: 620,
-      bgColor: '#09090b',
+      screens: {
+        desktop: { width: 820, height: 500 },
+        mobile: { width: 360, height: 620 }
+      },
+      bgColor: '#f5f2e6',
       elements: [
         {
-          id: 101, type: 'button', x: 55, y: 40, w: 250, h: 48,
-          bg: '#f1f5f9', color: '#0f172a', radius: '24px', borderWidth: 1, borderColor: '#cbd5e1',
-          text: 'Alternar Tema Claro/Escuro',
-          actionType: 'toggle-theme',
-          targetPage: '',
-          themeTargets: [
-            { targetId: 'stage', enabled: true, bg: '#f8fafc', color: '#0f172a' },
-            { targetId: 101, enabled: true, bg: '#1e293b', color: '#f8fafc' },
-            { targetId: 103, enabled: true, bg: '#e2e8f0', color: '#0f172a' }
-          ]
-        },
-        {
-          id: 102, type: 'button', x: 75, y: 120, w: 98, h: 42,
-          bg: '#dbeafe', color: '#1e3a8a', radius: '12px', borderWidth: 0, borderColor: '#93c5fd',
-          text: 'TxT +',
-          actionType: 'font-up',
-          targetPage: '',
-          fontTargets: [103, 104]
-        },
-        {
-          id: 105, type: 'button', x: 187, y: 120, w: 98, h: 42,
-          bg: '#fee2e2', color: '#7f1d1d', radius: '12px', borderWidth: 0, borderColor: '#fca5a5',
-          text: 'TxT -',
-          actionType: 'font-down',
-          targetPage: '',
-          fontTargets: [103, 104]
-        },
-        {
-          id: 103, type: 'circle', x: 115, y: 205, w: 130, h: 130,
-          bg: '#1e293b', color: '#f8fafc', radius: '50%', borderWidth: 1, borderColor: '#475569',
-          text: 'Card Central',
+          id: 301, type: 'span',
+          desktop: { x: 240, y: 60, w: 340, h: 310 },
+          mobile:  { x: 20,  y: 60, w: 320, h: 330 },
+          bg: '#ffffff', color: '#0f172a', radius: '14px', borderWidth: 2, borderColor: '#cbd5e1',
+          text: 'Span Detalhes',
+          isOpenInEditor: true,
+          ownerSpanId: null,
           actionType: 'none', targetPage: ''
         },
         {
-          id: 104, type: 'button', x: 80, y: 410, w: 200, h: 48,
-          bg: '#6366f1', color: '#ffffff', radius: '10px', borderWidth: 0, borderColor: '#4f46e5',
-          text: 'Ir para outra página →',
-          actionType: 'redirect', targetPage: 'produtos'
+          id: 302, type: 'image',
+          desktop: { x: 256, y: 78, w: 308, h: 115 },
+          mobile:  { x: 34,  y: 76, w: 292, h: 110 },
+          bg: '#cbd5e1', color: '#334155', radius: '10px', borderWidth: 1, borderColor: '#94a3b8',
+          text: '2x clique: foto do pet',
+          imageSrc: '',
+          crop: {
+            desktop: { zoom: 100, offsetX: 0, offsetY: 0 },
+            mobile:  { zoom: 100, offsetX: 0, offsetY: 0 }
+          },
+          ownerSpanId: 301,
+          actionType: 'none', targetPage: ''
+        },
+        {
+          id: 303, type: 'text',
+          desktop: { x: 256, y: 202, w: 220, h: 34 },
+          mobile:  { x: 34,  y: 194, w: 200, h: 32 },
+          bg: 'transparent', color: '#0f172a', radius: '0px', borderWidth: 0, borderColor: 'transparent',
+          text: 'Mel • SRD • Porte Grande',
+          ownerSpanId: 301,
+          actionType: 'none', targetPage: ''
+        },
+        {
+          id: 304, type: 'button',
+          desktop: { x: 270, y: 312, w: 280, h: 40 },
+          mobile:  { x: 40,  y: 332, w: 280, h: 40 },
+          bg: '#ea580c', color: '#ffffff', radius: '20px', borderWidth: 0, borderColor: 'transparent',
+          text: 'Quero Adotar',
+          ownerSpanId: 301,
+          actionType: 'none', targetPage: ''
+        },
+        {
+          id: 305, type: 'button',
+          desktop: { x: 310, y: 400, w: 200, h: 44 },
+          mobile:  { x: 80,  y: 430, w: 200, h: 44 },
+          bg: '#1e293b', color: '#ffffff', radius: '10px', borderWidth: 0, borderColor: 'transparent',
+          text: 'Abrir / Fechar <span>',
+          ownerSpanId: null,
+          actionType: 'open-span',
+          targetSpanId: 301,
+          targetPage: ''
         }
       ],
       customCode: null
@@ -985,38 +1421,165 @@
       key: 'produtos',
       name: 'Produtos',
       file: 'produtos.html',
-      width: 360,
-      height: 620,
+      screens: {
+        desktop: { width: 820, height: 500 },
+        mobile: { width: 360, height: 620 }
+      },
       bgColor: '#ffffff',
       elements: [
         {
-          id: 201, type: 'rect', x: 50, y: 120, w: 260, h: 150,
+          id: 201, type: 'rect',
+          desktop: { x: 230, y: 150, w: 360, h: 180 },
+          mobile:  { x: 30,  y: 130, w: 300, h: 180 },
           bg: '#f1f5f9', color: '#0f172a', radius: '12px', borderWidth: 1, borderColor: '#cbd5e1',
-          text: 'Lista de Produtos', actionType: 'none', targetPage: ''
+          text: 'Lista de Produtos', ownerSpanId: null, actionType: 'none', targetPage: ''
         },
         {
-          id: 202, type: 'button', x: 50, y: 40, w: 180, h: 44,
+          id: 202, type: 'button',
+          desktop: { x: 320, y: 50, w: 180, h: 44 },
+          mobile:  { x: 16,  y: 24, w: 150, h: 42 },
           bg: '#334155', color: '#ffffff', radius: '8px', borderWidth: 0, borderColor: '#1e293b',
-          text: '← Voltar para Home', actionType: 'redirect', targetPage: 'index'
+          text: '← Voltar', ownerSpanId: null, actionType: 'redirect', targetPage: 'index'
         }
       ],
       customCode: null
     }
   };
 
+  let explorerItems = [
+    { id: 'item-index', kind: 'html', name: 'index.html', pageKey: 'index', parentId: null, x: 40, y: 35 },
+    { id: 'item-produtos', kind: 'html', name: 'produtos.html', pageKey: 'produtos', parentId: null, x: 175, y: 35 },
+    { id: 'folder-css', kind: 'folder', name: 'css', parentId: null, x: 320, y: 35 },
+    { id: 'item-style', kind: 'css', name: 'style.css', parentId: 'folder-css', x: 45, y: 40 },
+    { id: 'folder-js', kind: 'folder', name: 'js', parentId: null, x: 455, y: 35 },
+    { id: 'item-script', kind: 'js', name: 'script.js', parentId: 'folder-js', x: 45, y: 40 },
+    { id: 'item-data', kind: 'json', name: 'projeto.json', parentId: null, x: 590, y: 35 }
+  ];
+
+  let activeViewport = 'desktop';
+  let previewViewport = 'desktop';
+  let currentFolderId = null;
+  let selectedExplorerId = 'item-index';
+  let selectedDiagramPageKey = 'index';
+  let selectedDiagramBtnId = null;
+
   let currentPageKey = 'index';
   let currentMode = 'formas';
   let codeSubtab = 'html';
   let selectedElementId = null;
-  let selectedLaneKey = 'index';
-  let selectedDiagramBtnId = null;
+  let activeEditingSpanId = null; // Quando um span está aberto no editor para receber/editar filhos
   let hasUnsavedChanges = false;
   let showGrid = true;
-
-  // Contexto do modal de configuração de ação JS
   let modalContext = { pageKey: null, elementId: null };
 
-  // ==================== CONTROLE DE SALVAMENTO ====================
+  let cropModalState = {
+    pageKey: null,
+    elementId: null,
+    imageSrc: '',
+    zoom: 100,
+    offsetX: 0,
+    offsetY: 0,
+    frameW: 220,
+    frameH: 150
+  };
+
+  // ==================== CONTROLE DE SPAN ABERTO / FECHADO NO EDITOR ====================
+  function getOpenSpanIds(page) {
+    const openSet = new Set();
+    page.elements.forEach(el => {
+      if (el.type === 'span' && el.isOpenInEditor) {
+        openSet.add(el.id);
+      }
+    });
+    if (activeEditingSpanId) openSet.add(activeEditingSpanId);
+    return openSet;
+  }
+
+  function isElementVisibleInEditor(page, el, openSpanSet) {
+    if (el.type === 'span') {
+      return Boolean(el.isOpenInEditor || el.id === activeEditingSpanId || el.id === selectedElementId);
+    }
+    if (el.ownerSpanId) {
+      return openSpanSet.has(el.ownerSpanId);
+    }
+    return true;
+  }
+
+  function toggleSpanOpenState() {
+    const page = pages[currentPageKey];
+    const spanEl = page.elements.find(i => i.id === selectedElementId && i.type === 'span');
+    if (!spanEl) return;
+
+    const nextOpen = !spanEl.isOpenInEditor;
+    spanEl.isOpenInEditor = nextOpen;
+    activeEditingSpanId = nextOpen ? spanEl.id : null;
+
+    markDirty();
+    updateSpanEditingBanner();
+    renderArtboard();
+    renderPropertiesPanel();
+  }
+
+  function closeSpanEditingMode() {
+    const page = pages[currentPageKey];
+    if (activeEditingSpanId) {
+      const spanEl = page.elements.find(i => i.id === activeEditingSpanId);
+      if (spanEl) spanEl.isOpenInEditor = false;
+      activeEditingSpanId = null;
+    }
+    markDirty();
+    updateSpanEditingBanner();
+    renderArtboard();
+    renderPropertiesPanel();
+  }
+
+  function updateSpanEditingBanner() {
+    const banner = document.getElementById('span-editing-banner');
+    const page = pages[currentPageKey];
+    const spanEl = activeEditingSpanId ? page.elements.find(i => i.id === activeEditingSpanId) : null;
+    if (spanEl) {
+      banner.classList.add('active');
+      document.getElementById('span-editing-banner-text').textContent =
+        `📦 Span "${spanEl.text}" ABERTO para edição: formas, textos e molduras que você criar/colocar aqui pertencem a este <span> e fecham junto com ele.`;
+    } else {
+      banner.classList.remove('active');
+    }
+  }
+
+  // ==================== ALTERNÂNCIA DE PADRÃO PC / MOBILE ====================
+  function setActiveViewport(vp) {
+    activeViewport = vp;
+    document.getElementById('vp-desktop').classList.toggle('viewport-active', vp === 'desktop');
+    document.getElementById('vp-mobile').classList.toggle('viewport-active', vp === 'mobile');
+    document.getElementById('prop-viewport-indicator').textContent =
+      vp === 'desktop' ? 'Editando layout: 🖥️ Padrão PC' : 'Editando layout: 📱 Padrão Mobile';
+
+    renderArtboard();
+    renderPropertiesPanel();
+  }
+
+  function copyDesktopToMobile() {
+    const page = pages[currentPageKey];
+    const ratioX = page.screens.mobile.width / page.screens.desktop.width;
+    const ratioY = page.screens.mobile.height / page.screens.desktop.height;
+
+    page.elements.forEach(el => {
+      el.mobile = {
+        x: Math.max(0, Math.round(el.desktop.x * ratioX)),
+        y: Math.max(0, Math.round(el.desktop.y * ratioY)),
+        w: Math.min(page.screens.mobile.width - 16, Math.round(el.desktop.w)),
+        h: Math.round(el.desktop.h)
+      };
+      if (el.type === 'image' && el.crop) {
+        el.crop.mobile = { ...el.crop.desktop };
+      }
+    });
+
+    markDirty();
+    setActiveViewport('mobile');
+  }
+
+  // ==================== SALVAMENTO ====================
   function markDirty() {
     hasUnsavedChanges = true;
     const btn = document.getElementById('btn-save-page');
@@ -1040,7 +1603,7 @@
     }
   }
 
-  // ==================== NAVEGAÇÃO DE MODOS E PÁGINAS ====================
+  // ==================== MODOS E PÁGINAS ====================
   function setMode(mode) {
     currentMode = mode;
     document.querySelectorAll('.mode-tabs button').forEach(b => b.classList.remove('active'));
@@ -1050,16 +1613,19 @@
     document.getElementById('panel-' + mode).classList.add('active');
 
     if (mode === 'formas') {
+      updateSpanEditingBanner();
       renderArtboard();
       renderPropertiesPanel();
     } else if (mode === 'codigo') {
+      syncStructureFromExplorer();
       syncCodeFromDesign(false);
       renderCodeEditor();
     } else if (mode === 'teste') {
+      syncStructureFromExplorer();
       syncCodeFromDesign(false);
       renderLivePreview();
     } else if (mode === 'diagrama') {
-      renderDiagram();
+      renderExplorer();
     }
   }
 
@@ -1085,20 +1651,23 @@
     if (!pages[key]) return;
     currentPageKey = key;
     selectedElementId = null;
-    selectedLaneKey = key;
+    activeEditingSpanId = null;
+    selectedDiagramPageKey = key;
     selectedDiagramBtnId = null;
     renderPageTabs();
+    updateSpanEditingBanner();
 
     if (currentMode === 'formas') {
       renderArtboard();
       renderPropertiesPanel();
     } else if (currentMode === 'codigo') {
+      syncStructureFromExplorer();
       syncCodeFromDesign(false);
       renderCodeEditor();
     } else if (currentMode === 'teste') {
       renderLivePreview();
     } else if (currentMode === 'diagrama') {
-      renderDiagram();
+      renderExplorer();
     }
   }
 
@@ -1110,17 +1679,31 @@
       alert('Já existe uma página com esse identificador.');
       return;
     }
-    const current = pages[currentPageKey];
+    const fileName = cleanKey + '.html';
     pages[cleanKey] = {
       key: cleanKey,
       name: name.trim(),
-      file: cleanKey + '.html',
-      width: current.width,
-      height: current.height,
+      file: fileName,
+      screens: {
+        desktop: { width: 820, height: 500 },
+        mobile: { width: 360, height: 620 }
+      },
       bgColor: '#ffffff',
       elements: [],
       customCode: null
     };
+
+    const rootCount = explorerItems.filter(i => i.parentId === null).length;
+    explorerItems.push({
+      id: 'item-' + cleanKey,
+      kind: 'html',
+      name: fileName,
+      pageKey: cleanKey,
+      parentId: null,
+      x: 40 + (rootCount % 5) * 130,
+      y: 35 + Math.floor(rootCount / 5) * 125
+    });
+
     switchPage(cleanKey);
   }
 
@@ -1160,26 +1743,50 @@
 
   function addElementFromTool(tool) {
     const page = pages[currentPageKey];
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    const isSpan = tool.type === 'span';
+
+    // Se houver um span aberto para edição e o novo item não for outro span, ele pertence ao span aberto
+    const parentSpanId = (!isSpan && activeEditingSpanId) ? activeEditingSpanId : null;
+    const parentSpan = parentSpanId ? page.elements.find(i => i.id === parentSpanId) : null;
+
+    const dBase = parentSpan ? { x: parentSpan.desktop.x + 16, y: parentSpan.desktop.y + 24 } : { x: 80, y: 80 };
+    const mBase = parentSpan ? { x: parentSpan.mobile.x + 12,  y: parentSpan.mobile.y + 24 }  : { x: 30, y: 70 };
+    const offset = (page.elements.length * 14) % 90;
+
     const newEl = {
-      id: Date.now() + Math.floor(Math.random() * 1000),
+      id,
       type: tool.type,
-      x: 40 + (page.elements.length * 16) % 140,
-      y: 40 + (page.elements.length * 16) % 200,
-      w: tool.w,
-      h: tool.h,
+      desktop: { x: dBase.x + offset, y: dBase.y + offset, w: tool.w, h: tool.h },
+      mobile:  { x: mBase.x + (offset % 40), y: mBase.y + (offset % 60), w: Math.min(tool.w, 280), h: tool.h },
       bg: tool.bg,
       color: tool.color,
       radius: tool.radius,
-      borderWidth: tool.type === 'rect' ? 1 : 0,
-      borderColor: '#94a3b8',
+      borderWidth: (tool.type === 'rect' || tool.type === 'image' || tool.type === 'span') ? 2 : 0,
+      borderColor: tool.type === 'image' ? '#6366f1' : (tool.type === 'span' ? '#10b981' : '#94a3b8'),
       text: tool.text,
+      isOpenInEditor: isSpan ? true : false,
+      ownerSpanId: parentSpanId,
+      imageSrc: '',
+      crop: {
+        desktop: { zoom: 100, offsetX: 0, offsetY: 0 },
+        mobile:  { zoom: 100, offsetX: 0, offsetY: 0 }
+      },
       actionType: tool.actionType || 'none',
       targetPage: tool.targetPage || '',
+      targetSpanId: isSpan ? id : null,
       themeTargets: [],
       fontTargets: []
     };
+
     page.elements.push(newEl);
     selectedElementId = newEl.id;
+
+    if (isSpan) {
+      activeEditingSpanId = newEl.id;
+      updateSpanEditingBanner();
+    }
+
     markDirty();
     renderArtboard();
     renderPropertiesPanel();
@@ -1187,20 +1794,9 @@
 
   function updateStageSize() {
     const page = pages[currentPageKey];
-    const w = Math.max(200, Math.min(1920, Number(document.getElementById('stage-w-input').value) || 360));
-    const h = Math.max(200, Math.min(1920, Number(document.getElementById('stage-h-input').value) || 620));
-    page.width = w;
-    page.height = h;
-    markDirty();
-    applyStageStyles();
-  }
-
-  function applyStagePreset(w, h) {
-    const page = pages[currentPageKey];
-    page.width = w;
-    page.height = h;
-    document.getElementById('stage-w-input').value = w;
-    document.getElementById('stage-h-input').value = h;
+    const scr = page.screens[activeViewport];
+    scr.width = Math.max(200, Math.min(1920, Number(document.getElementById('stage-w-input').value) || scr.width));
+    scr.height = Math.max(200, Math.min(1920, Number(document.getElementById('stage-h-input').value) || scr.height));
     markDirty();
     applyStageStyles();
   }
@@ -1228,14 +1824,30 @@
 
   function applyStageStyles() {
     const page = pages[currentPageKey];
+    const scr = page.screens[activeViewport];
     const board = document.getElementById('artboard');
-    board.style.width = page.width + 'px';
-    board.style.height = page.height + 'px';
+    board.style.width = scr.width + 'px';
+    board.style.height = scr.height + 'px';
     board.style.backgroundColor = page.bgColor || '#ffffff';
     board.classList.toggle('grid-bg', showGrid);
-    document.getElementById('stage-w-input').value = page.width;
-    document.getElementById('stage-h-input').value = page.height;
+    document.getElementById('stage-w-input').value = scr.width;
+    document.getElementById('stage-h-input').value = scr.height;
     document.getElementById('stage-bg-input').value = page.bgColor || '#ffffff';
+  }
+
+  function buildElementContentHtml(el, box) {
+    if (el.type === 'span') {
+      return `<span class="span-tag-badge">&lt;span&gt; ${escapeHtml(el.text || 'Span')}</span>`;
+    }
+    if (el.type === 'image') {
+      const c = (el.crop && el.crop[activeViewport]) || { zoom: 100, offsetX: 0, offsetY: 0 };
+      if (el.imageSrc) {
+        const scale = (c.zoom || 100) / 100;
+        return `<img src="${escapeHtml(el.imageSrc)}" alt="${escapeHtml(el.text || 'Imagem')}" draggable="false" style="position:absolute; left:0; top:0; width:${box.w}px; height:${box.h}px; object-fit:cover; transform:translate(${c.offsetX || 0}px, ${c.offsetY || 0}px) scale(${scale}); transform-origin:center center; pointer-events:none;">`;
+      }
+      return `<span style="pointer-events:none; font-size:12px;">🖼️ ${escapeHtml(el.text || '2x clique: imagem / recorte')}</span>`;
+    }
+    return `<span style="pointer-events:none;">${escapeHtml(el.text || '')}</span>`;
   }
 
   function updateSelectionVisuals() {
@@ -1260,18 +1872,23 @@
     handle.title = 'Arraste para redimensionar';
     handle.onmousedown = (e) => {
       e.stopPropagation();
+      const box = el[activeViewport];
       const startX = e.clientX;
       const startY = e.clientY;
-      const startW = el.w;
-      const startH = el.h;
+      const startW = box.w;
+      const startH = box.h;
 
       document.onmousemove = (moveEvent) => {
-        el.w = Math.max(24, Math.round(startW + (moveEvent.clientX - startX)));
-        el.h = Math.max(24, Math.round(startH + (moveEvent.clientY - startY)));
-        node.style.width = el.w + 'px';
-        node.style.height = el.h + 'px';
-        document.getElementById('p-w').value = el.w;
-        document.getElementById('p-h').value = el.h;
+        box.w = Math.max(24, Math.round(startW + (moveEvent.clientX - startX)));
+        box.h = Math.max(24, Math.round(startH + (moveEvent.clientY - startY)));
+        node.style.width = box.w + 'px';
+        node.style.height = box.h + 'px';
+        if (el.type === 'image' && el.imageSrc) {
+          node.innerHTML = buildElementContentHtml(el, box);
+          attachResizeHandle(node, el);
+        }
+        document.getElementById('p-w').value = box.w;
+        document.getElementById('p-h').value = box.h;
       };
 
       document.onmouseup = () => {
@@ -1288,21 +1905,45 @@
     const board = document.getElementById('artboard');
     applyStageStyles();
 
+    const openSpanSet = getOpenSpanIds(page);
+
+    // Renderiza primeiro spans, depois elementos normais/filhos para ficarem por cima do span
+    const ordered = [
+      ...page.elements.filter(e => e.type === 'span'),
+      ...page.elements.filter(e => e.type !== 'span')
+    ];
+
     board.innerHTML = '';
-    page.elements.forEach(el => {
+    ordered.forEach(el => {
+      if (!isElementVisibleInEditor(page, el, openSpanSet)) return;
+
+      const box = el[activeViewport];
       const node = document.createElement('div');
       node.dataset.id = el.id;
-      node.className = 'el-node' + (el.id === selectedElementId ? ' selected' : '');
-      node.style.left = el.x + 'px';
-      node.style.top = el.y + 'px';
-      node.style.width = el.w + 'px';
-      node.style.height = el.h + 'px';
+      node.className = 'el-node' +
+        (el.id === selectedElementId ? ' selected' : '') +
+        (el.type === 'span' ? ' span-container-node' : '') +
+        (el.ownerSpanId ? ' child-of-open-span' : '');
+
+      node.style.left = box.x + 'px';
+      node.style.top = box.y + 'px';
+      node.style.width = box.w + 'px';
+      node.style.height = box.h + 'px';
       node.style.backgroundColor = el.bg;
       node.style.color = el.color;
       node.style.borderRadius = el.radius;
       node.style.border = `${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'}`;
       node.style.fontWeight = el.type === 'button' ? '600' : '400';
-      node.textContent = el.text;
+      node.style.padding = el.type === 'image' ? '0px' : '6px';
+      node.innerHTML = buildElementContentHtml(el, box);
+
+      if (el.type === 'image') {
+        node.ondblclick = (e) => {
+          e.stopPropagation();
+          selectedElementId = el.id;
+          openImageCropModal(currentPageKey, el.id);
+        };
+      }
 
       node.onmousedown = (e) => {
         if (e.target.classList.contains('resize-handle')) return;
@@ -1314,22 +1955,67 @@
           renderPropertiesPanel();
         }
 
-        const startX = e.clientX - el.x;
-        const startY = e.clientY - el.y;
+        const currentBox = el[activeViewport];
+        const startX = e.clientX - currentBox.x;
+        const startY = e.clientY - currentBox.y;
         let moved = false;
+
+        // Se for um Span, guarda posição inicial dos filhos para mover junto
+        const childItems = el.type === 'span'
+          ? page.elements.filter(c => c.ownerSpanId === el.id).map(c => ({
+              el: c,
+              origX: c[activeViewport].x,
+              origY: c[activeViewport].y
+            }))
+          : [];
 
         document.onmousemove = (moveEvent) => {
           moved = true;
-          el.x = Math.max(0, Math.min(board.clientWidth - el.w, moveEvent.clientX - startX));
-          el.y = Math.max(0, Math.min(board.clientHeight - el.h, moveEvent.clientY - startY));
-          node.style.left = el.x + 'px';
-          node.style.top = el.y + 'px';
+          const prevX = currentBox.x;
+          const prevY = currentBox.y;
+
+          currentBox.x = Math.max(0, Math.min(board.clientWidth - currentBox.w, Math.round(moveEvent.clientX - startX)));
+          currentBox.y = Math.max(0, Math.min(board.clientHeight - currentBox.h, Math.round(moveEvent.clientY - startY)));
+          node.style.left = currentBox.x + 'px';
+          node.style.top = currentBox.y + 'px';
+          document.getElementById('p-x').value = currentBox.x;
+          document.getElementById('p-y').value = currentBox.y;
+
+          const dx = currentBox.x - prevX;
+          const dy = currentBox.y - prevY;
+          if (childItems.length > 0 && (dx !== 0 || dy !== 0)) {
+            childItems.forEach(entry => {
+              entry.el[activeViewport].x += dx;
+              entry.el[activeViewport].y += dy;
+              const childNode = board.querySelector(`.el-node[data-id="${entry.el.id}"]`);
+              if (childNode) {
+                childNode.style.left = entry.el[activeViewport].x + 'px';
+                childNode.style.top = entry.el[activeViewport].y + 'px';
+              }
+            });
+          }
         };
 
         document.onmouseup = () => {
           document.onmousemove = null;
           document.onmouseup = null;
-          if (moved) markDirty();
+          if (moved) {
+            // Se um elemento solto cair dentro da área de um Span aberto, vincula a ele automaticamente
+            if (el.type !== 'span' && activeEditingSpanId) {
+              const sp = page.elements.find(s => s.id === activeEditingSpanId);
+              if (sp) {
+                const sb = sp[activeViewport];
+                const inside =
+                  currentBox.x >= sb.x - 10 &&
+                  currentBox.y >= sb.y - 10 &&
+                  currentBox.x <= sb.x + sb.w + 10 &&
+                  currentBox.y <= sb.y + sb.h + 10;
+                if (inside) el.ownerSpanId = sp.id;
+              }
+            }
+            markDirty();
+            renderPropertiesPanel();
+          }
         };
       };
 
@@ -1364,9 +2050,34 @@
     controls.style.display = 'flex';
     hint.style.display = 'none';
 
+    const spanBox = document.getElementById('p-span-container-box');
+    const ownerSpanRow = document.getElementById('p-owner-span-row');
+
+    if (el.type === 'span') {
+      spanBox.style.display = 'flex';
+      ownerSpanRow.style.display = 'none';
+      const childrenCount = page.elements.filter(c => c.ownerSpanId === el.id).length;
+      document.getElementById('p-span-children-count').textContent =
+        `${childrenCount} elemento(s) vinculado(s) a este <span>`;
+      const btnOpen = document.getElementById('btn-toggle-span-open');
+      btnOpen.textContent = el.isOpenInEditor
+        ? '🔒 Fechar Span (Ocultar no Palco)'
+        : '🔓 Abrir Span para Editar Filhos';
+    } else {
+      spanBox.style.display = 'none';
+      ownerSpanRow.style.display = 'flex';
+      const selectOwner = document.getElementById('p-owner-span-select');
+      const spans = page.elements.filter(s => s.type === 'span');
+      selectOwner.innerHTML = `<option value="">Nenhum (elemento solto na tela)</option>` +
+        spans.map(s => `<option value="${s.id}" ${el.ownerSpanId === s.id ? 'selected' : ''}>📦 ${escapeHtml(s.text || 'Span #' + s.id)}</option>`).join('');
+    }
+
+    const box = el[activeViewport];
     document.getElementById('p-text').value = el.text || '';
-    document.getElementById('p-w').value = el.w;
-    document.getElementById('p-h').value = el.h;
+    document.getElementById('p-x').value = box.x;
+    document.getElementById('p-y').value = box.y;
+    document.getElementById('p-w').value = box.w;
+    document.getElementById('p-h').value = box.h;
     document.getElementById('p-bg').value = el.bg && el.bg.startsWith('#') ? el.bg : '#6366f1';
     document.getElementById('p-color').value = el.color && el.color.startsWith('#') ? el.color : '#111827';
     document.getElementById('p-radius').value = el.radius || '0px';
@@ -1374,8 +2085,31 @@
     document.getElementById('p-border-color').value = el.borderColor && el.borderColor.startsWith('#') ? el.borderColor : '#94a3b8';
     document.getElementById('p-action-type').value = el.actionType || 'none';
 
+    const imgCtrl = document.getElementById('p-image-controls');
+    if (el.type === 'image') {
+      imgCtrl.style.display = 'flex';
+      const c = (el.crop && el.crop[activeViewport]) || { zoom: 100, offsetX: 0, offsetY: 0 };
+      document.getElementById('p-image-summary').textContent = el.imageSrc
+        ? `Imagem carregada • Zoom ${c.zoom}% • Recorte (${c.offsetX}px, ${c.offsetY}px)`
+        : 'Nenhuma imagem definida ainda (2 cliques na moldura)';
+    } else {
+      imgCtrl.style.display = 'none';
+    }
+
     populatePageSelect(document.getElementById('p-target-page'), el.targetPage);
     document.getElementById('p-target-row').style.display = el.actionType === 'redirect' ? 'flex' : 'none';
+
+    const spanActionRow = document.getElementById('p-span-action-row');
+    spanActionRow.style.display = el.actionType === 'open-span' ? 'flex' : 'none';
+    if (el.actionType === 'open-span') {
+      const spans = page.elements.filter(s => s.type === 'span');
+      const sel = document.getElementById('p-target-span-select');
+      const currentTarget = el.targetSpanId || (spans[0] ? spans[0].id : '');
+      if (!el.targetSpanId && spans[0]) el.targetSpanId = spans[0].id;
+      sel.innerHTML = spans.length
+        ? spans.map(s => `<option value="${s.id}" ${Number(currentTarget) === s.id ? 'selected' : ''}>📦 ${escapeHtml(s.text || 'Span #' + s.id)}</option>`).join('')
+        : `<option value="">Crie um "Contêiner / Span" na barra esquerda</option>`;
+    }
 
     const isJsConfigurable = ['toggle-theme', 'font-up', 'font-down'].includes(el.actionType);
     const jsRow = document.getElementById('p-js-config-row');
@@ -1383,6 +2117,16 @@
     if (isJsConfigurable) {
       document.getElementById('p-js-summary').textContent = describeJsTargets(page, el);
     }
+  }
+
+  function updateElementOwnerSpan(val) {
+    const page = pages[currentPageKey];
+    const el = page.elements.find(item => item.id === selectedElementId);
+    if (!el) return;
+    el.ownerSpanId = val ? Number(val) : null;
+    markDirty();
+    renderArtboard();
+    renderPropertiesPanel();
   }
 
   function describeJsTargets(page, el) {
@@ -1408,29 +2152,43 @@
     });
   }
 
-  function updateSelectedProp(prop, value) {
+  function updateSelectedSharedProp(prop, value) {
     const page = pages[currentPageKey];
     const el = page.elements.find(item => item.id === selectedElementId);
     if (!el) return;
     el[prop] = value;
     markDirty();
+    syncSelectedNodeVisual(el);
+    if (prop === 'text') updateSpanEditingBanner();
+  }
 
+  function updateSelectedLayoutProp(prop, value) {
+    const page = pages[currentPageKey];
+    const el = page.elements.find(item => item.id === selectedElementId);
+    if (!el) return;
+    el[activeViewport][prop] = value;
+    markDirty();
+    syncSelectedNodeVisual(el);
+  }
+
+  function syncSelectedNodeVisual(el) {
     const node = document.querySelector(`#artboard .el-node[data-id="${el.id}"]`);
-    if (node) {
-      node.style.width = el.w + 'px';
-      node.style.height = el.h + 'px';
-      node.style.backgroundColor = el.bg;
-      node.style.color = el.color;
-      node.style.borderRadius = el.radius;
-      node.style.border = `${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'}`;
-      const handle = node.querySelector('.resize-handle');
-      node.textContent = el.text;
-      if (handle) node.appendChild(handle);
-    }
+    if (!node) return;
+    const box = el[activeViewport];
+    node.style.left = box.x + 'px';
+    node.style.top = box.y + 'px';
+    node.style.width = box.w + 'px';
+    node.style.height = box.h + 'px';
+    node.style.backgroundColor = el.bg;
+    node.style.color = el.color;
+    node.style.borderRadius = el.radius;
+    node.style.border = `${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'}`;
+    node.innerHTML = buildElementContentHtml(el, box);
+    if (el.id === selectedElementId) attachResizeHandle(node, el);
   }
 
   function updateSelectedActionType(actionType) {
-    updateSelectedProp('actionType', actionType);
+    updateSelectedSharedProp('actionType', actionType);
     const page = pages[currentPageKey];
     const el = page.elements.find(item => item.id === selectedElementId);
     if (!el) return;
@@ -1439,9 +2197,12 @@
       const firstOther = Object.keys(pages).find(k => k !== currentPageKey) || currentPageKey;
       el.targetPage = firstOther;
     }
+    if (actionType === 'open-span') {
+      const spans = page.elements.filter(s => s.type === 'span');
+      if (!el.targetSpanId && spans[0]) el.targetSpanId = spans[0].id;
+    }
     renderPropertiesPanel();
 
-    // Abre automaticamente o pop-up/spam quando marca mudar tema, aumentar ou diminuir letra!
     if (['toggle-theme', 'font-up', 'font-down'].includes(actionType)) {
       openActionConfigModal(currentPageKey, el.id);
     }
@@ -1450,6 +2211,17 @@
   function deleteSelectedElement() {
     if (!selectedElementId) return;
     const page = pages[currentPageKey];
+    const target = page.elements.find(item => item.id === selectedElementId);
+    if (target && target.type === 'span') {
+      // Desvincula filhos antes de excluir o span
+      page.elements.forEach(c => {
+        if (c.ownerSpanId === target.id) c.ownerSpanId = null;
+      });
+      if (activeEditingSpanId === target.id) {
+        activeEditingSpanId = null;
+        updateSpanEditingBanner();
+      }
+    }
     page.elements = page.elements.filter(item => item.id !== selectedElementId);
     selectedElementId = null;
     markDirty();
@@ -1457,7 +2229,155 @@
     renderPropertiesPanel();
   }
 
-  // ==================== POP-UP (MODAL) PARA TEMA E FONTE ====================
+  // ==================== MODAL DE MOLDURA DE IMAGEM + RECORTE ====================
+  function openImageCropModal(pageKey, elementId) {
+    const page = pages[pageKey];
+    const el = page ? page.elements.find(i => i.id === elementId) : null;
+    if (!page || !el) return;
+
+    const box = el[activeViewport];
+    const vpCrop = (el.crop && el.crop[activeViewport]) || { zoom: 100, offsetX: 0, offsetY: 0 };
+
+    const maxDim = 340;
+    const scaleRatio = Math.min(1, maxDim / Math.max(box.w, box.h));
+    const frameW = Math.max(90, Math.round(box.w * scaleRatio));
+    const frameH = Math.max(90, Math.round(box.h * scaleRatio));
+
+    cropModalState = {
+      pageKey,
+      elementId,
+      imageSrc: el.imageSrc || '',
+      zoom: vpCrop.zoom || 100,
+      offsetX: Math.round((vpCrop.offsetX || 0) * scaleRatio),
+      offsetY: Math.round((vpCrop.offsetY || 0) * scaleRatio),
+      scaleRatio,
+      frameW,
+      frameH
+    };
+
+    document.getElementById('crop-modal-title').textContent =
+      `🖼️ Moldura de Imagem (${activeViewport === 'desktop' ? '🖥️ PC' : '📱 Mobile'}) — Recorte`;
+    document.getElementById('crop-url-input').value = el.imageSrc && !el.imageSrc.startsWith('data:') ? el.imageSrc : '';
+    document.getElementById('crop-zoom-slider').value = cropModalState.zoom;
+
+    const vpBox = document.getElementById('crop-viewport-box');
+    vpBox.style.width = frameW + 'px';
+    vpBox.style.height = frameH + 'px';
+    vpBox.style.borderRadius = el.radius || '10px';
+
+    refreshCropPreview();
+    document.getElementById('image-crop-modal-backdrop').classList.add('open');
+  }
+
+  function closeImageCropModal() {
+    document.getElementById('image-crop-modal-backdrop').classList.remove('open');
+  }
+
+  function onCropFileInputChange(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    loadImageFileToCrop(file);
+  }
+
+  function onCropFileDrop(e) {
+    e.preventDefault();
+    document.getElementById('crop-dropzone').classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    loadImageFileToCrop(file);
+  }
+
+  function loadImageFileToCrop(file) {
+    if (!file.type.startsWith('image/')) {
+      alert('Por favor, selecione uma imagem PNG, JPG ou WEBP.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      cropModalState.imageSrc = ev.target.result;
+      cropModalState.offsetX = 0;
+      cropModalState.offsetY = 0;
+      cropModalState.zoom = 100;
+      document.getElementById('crop-zoom-slider').value = 100;
+      refreshCropPreview();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function onCropUrlChange(url) {
+    const trimmed = (url || '').trim();
+    if (!trimmed) return;
+    cropModalState.imageSrc = trimmed;
+    refreshCropPreview();
+  }
+
+  function onCropZoomChange(zoomVal) {
+    cropModalState.zoom = zoomVal;
+    refreshCropPreview();
+  }
+
+  function startCropPan(e) {
+    if (!cropModalState.imageSrc) return;
+    e.preventDefault();
+    const startX = e.clientX - cropModalState.offsetX;
+    const startY = e.clientY - cropModalState.offsetY;
+
+    document.onmousemove = (moveEvent) => {
+      cropModalState.offsetX = Math.round(moveEvent.clientX - startX);
+      cropModalState.offsetY = Math.round(moveEvent.clientY - startY);
+      refreshCropPreview();
+    };
+
+    document.onmouseup = () => {
+      document.onmousemove = null;
+      document.onmouseup = null;
+    };
+  }
+
+  function refreshCropPreview() {
+    const img = document.getElementById('crop-preview-img');
+    document.getElementById('crop-zoom-label').textContent = `${cropModalState.zoom}%`;
+
+    if (!cropModalState.imageSrc) {
+      img.style.display = 'none';
+      return;
+    }
+
+    img.style.display = 'block';
+    img.src = cropModalState.imageSrc;
+    img.style.width = cropModalState.frameW + 'px';
+    img.style.height = cropModalState.frameH + 'px';
+    img.style.objectFit = 'cover';
+    img.style.transformOrigin = 'center center';
+    img.style.transform = `translate(${cropModalState.offsetX}px, ${cropModalState.offsetY}px) scale(${cropModalState.zoom / 100})`;
+  }
+
+  function saveImageCropModal() {
+    const page = pages[cropModalState.pageKey];
+    const el = page ? page.elements.find(i => i.id === cropModalState.elementId) : null;
+    if (!page || !el) return;
+
+    const invScale = cropModalState.scaleRatio ? (1 / cropModalState.scaleRatio) : 1;
+    el.imageSrc = cropModalState.imageSrc;
+    if (!el.crop) {
+      el.crop = {
+        desktop: { zoom: 100, offsetX: 0, offsetY: 0 },
+        mobile:  { zoom: 100, offsetX: 0, offsetY: 0 }
+      };
+    }
+    el.crop[activeViewport] = {
+      zoom: cropModalState.zoom,
+      offsetX: Math.round(cropModalState.offsetX * invScale),
+      offsetY: Math.round(cropModalState.offsetY * invScale)
+    };
+
+    markDirty();
+    renderArtboard();
+    renderPropertiesPanel();
+    closeImageCropModal();
+  }
+
+  // ==================== POP-UP PARA TEMA E FONTE ====================
   function openActionConfigModal(pageKey, elementId) {
     const page = pages[pageKey];
     const el = page ? page.elements.find(item => item.id === elementId) : null;
@@ -1472,23 +2392,21 @@
       titleEl.textContent = `🎨 Configurar Tema — Botão "${el.text || 'Botão'}"`;
       const intro = document.createElement('p');
       intro.className = 'hint';
-      intro.textContent = 'Selecione o fundo da tela e as formas que vão mudar de cor ao clicar neste botão, escolhendo a cor de fundo e da letra de cada um:';
+      intro.textContent = 'Selecione o fundo da tela e as formas que vão mudar de cor ao clicar neste botão:';
       bodyEl.appendChild(intro);
 
       const existingMap = new Map((el.themeTargets || []).map(t => [String(t.targetId), t]));
 
-      // 1. Fundo da própria tela (stage)
       const stageSaved = existingMap.get('stage');
       bodyEl.appendChild(createThemeRow({
         targetId: 'stage',
-        label: `📱 Fundo da Tela (${page.name} — ${page.width}×${page.height})`,
+        label: `📱 Fundo da Tela (${page.name})`,
         enabled: stageSaved ? stageSaved.enabled : true,
         bg: stageSaved ? stageSaved.bg : (page.bgColor === '#09090b' ? '#f8fafc' : '#09090b'),
         color: stageSaved ? stageSaved.color : '#0f172a',
         hideTextColor: true
       }));
 
-      // 2. Elementos da tela
       page.elements.forEach(item => {
         const saved = existingMap.get(String(item.id));
         bodyEl.appendChild(createThemeRow({
@@ -1508,7 +2426,7 @@
 
       const intro = document.createElement('p');
       intro.className = 'hint';
-      intro.textContent = 'Marque os elementos da tela que terão o tamanho da letra alterado ao clicar (se nenhum for marcado, afeta todos):';
+      intro.textContent = 'Marque os elementos da tela que terão o tamanho da letra alterado ao clicar:';
       bodyEl.appendChild(intro);
 
       const selectedSet = new Set((el.fontTargets || []).map(Number));
@@ -1577,7 +2495,7 @@
     markDirty();
     if (currentMode === 'diagrama') {
       page.customCode = compilePageFiles(page);
-      renderDiagram();
+      renderExplorer();
     } else {
       renderPropertiesPanel();
     }
@@ -1591,52 +2509,202 @@
   function getElementIcon(type) {
     if (type === 'button') return '🔘';
     if (type === 'circle') return '◯';
+    if (type === 'image') return '🖼️';
+    if (type === 'span') return '📦';
     if (type === 'text') return '📝';
     return '▭';
   }
 
-  // ==================== MODO 2: CÓDIGO & NÍVEIS/PASTAS ====================
+  // ==================== COMPILAÇÃO (PC + @MEDIA MOBILE + SPAN E FILHOS AGRUPADOS) ====================
+  function getExplorerFolderPath(folderId) {
+    if (!folderId) return '';
+    const folder = explorerItems.find(i => i.id === folderId && i.kind === 'folder');
+    if (!folder) return '';
+    const parentPath = getExplorerFolderPath(folder.parentId);
+    return parentPath + folder.name + '/';
+  }
+
+  function syncStructureFromExplorer() {
+    const htmlItem = explorerItems.find(i => i.kind === 'html' && i.pageKey === currentPageKey);
+    if (htmlItem) structureConfig.htmlDir = getExplorerFolderPath(htmlItem.parentId);
+
+    const cssItem = explorerItems.find(i => i.kind === 'css');
+    if (cssItem) {
+      structureConfig.cssDir = getExplorerFolderPath(cssItem.parentId);
+      structureConfig.cssFile = cssItem.name;
+    }
+
+    const jsItem = explorerItems.find(i => i.kind === 'js');
+    if (jsItem) {
+      structureConfig.jsDir = getExplorerFolderPath(jsItem.parentId);
+      structureConfig.jsFile = jsItem.name;
+    }
+  }
+
   function computeRelativePath(fromHtmlDir, toAssetDir, fileName) {
     const cleanFile = (fileName || 'file').trim();
     const cleanAssetDir = (toAssetDir || '').replace(/^\/+|\/+$/g, '');
     const assetFull = cleanAssetDir ? `${cleanAssetDir}/${cleanFile}` : cleanFile;
-    return fromHtmlDir === 'pages/' ? `../${assetFull}` : assetFull;
+    if (!fromHtmlDir) return assetFull;
+
+    const depth = fromHtmlDir.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean).length;
+    const prefix = '../'.repeat(depth);
+    return `${prefix}${assetFull}`;
   }
 
   function computeRelativePageHref(fromHtmlDir, targetPageKey) {
     const target = pages[targetPageKey];
     if (!target) return '#';
-    return fromHtmlDir === 'pages/' ? `../${target.file}` : `${fromHtmlDir}${target.file}`;
+    const targetHtmlItem = explorerItems.find(i => i.kind === 'html' && i.pageKey === targetPageKey);
+    const targetDir = targetHtmlItem ? getExplorerFolderPath(targetHtmlItem.parentId) : fromHtmlDir;
+    return computeRelativePath(fromHtmlDir, targetDir, target.file);
   }
 
   function compilePageFiles(page) {
-    const cssHref = computeRelativePath(structureConfig.htmlDir, structureConfig.cssDir, structureConfig.cssFile);
-    const jsSrc = computeRelativePath(structureConfig.htmlDir, structureConfig.jsDir, structureConfig.jsFile);
+    const htmlItem = explorerItems.find(i => i.kind === 'html' && i.pageKey === page.key);
+    const pageHtmlDir = htmlItem ? getExplorerFolderPath(htmlItem.parentId) : structureConfig.htmlDir;
 
-    let cssRules = `body {\n  margin: 0;\n  padding: 0;\n  position: relative;\n  width: ${page.width}px;\n  min-height: ${page.height}px;\n  font-family: 'Segoe UI', sans-serif;\n  background-color: ${page.bgColor || '#ffffff'};\n  transition: background-color 0.25s ease, color 0.25s ease;\n}\n`;
+    const cssHref = computeRelativePath(pageHtmlDir, structureConfig.cssDir, structureConfig.cssFile);
+    const jsSrc = computeRelativePath(pageHtmlDir, structureConfig.jsDir, structureConfig.jsFile);
+
+    const dScr = page.screens.desktop;
+    const mScr = page.screens.mobile;
+
+    let cssRules = `/* ==================== PADRÃO DESKTOP (PC) ==================== */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: ${page.bgColor || '#ffffff'};
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app-screen {
+  position: relative;
+  width: min(100vw, ${dScr.width}px);
+  height: ${dScr.height}px;
+  background-color: ${page.bgColor || '#ffffff'};
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.span-group-closed {
+  display: none !important;
+}
+`;
+
+    let mobileOverrides = `\n/* ==================== PADRÃO MOBILE (CELULAR) ==================== */\n@media (max-width: 768px) {\n  .app-screen {\n    width: 100vw;\n    min-height: 100vh;\n    height: ${mScr.height}px;\n  }\n\n`;
+
     let bodyNodes = '';
+    const spanGroups = {};
 
     page.elements.forEach(el => {
-      const cls = `el-${el.id}`;
-      cssRules += `.${cls} {\n  position: absolute;\n  left: ${el.x}px;\n  top: ${el.y}px;\n  width: ${el.w}px;\n  height: ${el.h}px;\n  background-color: ${el.bg};\n  color: ${el.color};\n  border-radius: ${el.radius};\n  border: ${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'};\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  text-decoration: none;\n  font-size: 15px;\n  box-sizing: border-box;\n  transition: background-color 0.25s ease, color 0.25s ease;\n  cursor: ${el.actionType !== 'none' ? 'pointer' : 'default'};\n}\n`;
-
-      const safeText = escapeHtml(el.text || '');
-      if (el.actionType === 'redirect' && el.targetPage) {
-        const href = computeRelativePageHref(structureConfig.htmlDir, el.targetPage);
-        bodyNodes += `  <a href="${href}" id="el-${el.id}" class="${cls}" data-page-link="${el.targetPage}">${safeText}</a>\n`;
-      } else if (el.actionType === 'toggle-theme') {
-        bodyNodes += `  <button type="button" id="el-${el.id}" class="${cls}" onclick="alternarTema(${el.id})">${safeText}</button>\n`;
-      } else if (el.actionType === 'font-up') {
-        bodyNodes += `  <button type="button" id="el-${el.id}" class="${cls}" onclick="alterarFonte(${el.id}, 2)">${safeText}</button>\n`;
-      } else if (el.actionType === 'font-down') {
-        bodyNodes += `  <button type="button" id="el-${el.id}" class="${cls}" onclick="alterarFonte(${el.id}, -2)">${safeText}</button>\n`;
-      } else {
-        const tag = el.type === 'button' ? 'button' : 'div';
-        bodyNodes += `  <${tag} id="el-${el.id}" class="${cls}">${safeText}</${tag}>\n`;
+      if (el.type === 'span') {
+        const childIds = page.elements.filter(c => c.ownerSpanId === el.id).map(c => 'el-' + c.id);
+        spanGroups[el.id] = {
+          spanDomId: 'el-' + el.id,
+          childDomIds: childIds
+        };
       }
     });
 
-    // Serializa configurações de tema e fonte dos botões da página para o JS gerado
+    page.elements.forEach(el => {
+      const cls = `el-${el.id}`;
+      const dBox = el.desktop;
+      const mBox = el.mobile;
+
+      const dLeft = ((dBox.x / dScr.width) * 100).toFixed(2);
+      const dTop  = ((dBox.y / dScr.height) * 100).toFixed(2);
+      const dW    = ((dBox.w / dScr.width) * 100).toFixed(2);
+      const dH    = ((dBox.h / dScr.height) * 100).toFixed(2);
+
+      // Spans e filhos de span começam fechados (ocultos) até o botão abrir
+      const startsHidden = (el.type === 'span') || Boolean(el.ownerSpanId);
+
+      cssRules += `.${cls} {
+  position: absolute;
+  left: ${dLeft}%;
+  top: ${dTop}%;
+  width: ${dW}%;
+  height: ${dH}%;
+  background-color: ${el.bg};
+  color: ${el.color};
+  border-radius: ${el.radius};
+  border: ${el.borderWidth || 0}px solid ${el.borderColor || 'transparent'};
+  display: ${startsHidden ? 'none' : 'flex'};
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: ${el.type === 'image' ? '0px' : '4px 8px'};
+  overflow: hidden;
+  text-decoration: none;
+  font-size: 15px;
+  z-index: ${el.ownerSpanId ? '6' : (el.type === 'span' ? '3' : '1')};
+  transition: background-color 0.25s ease, color 0.25s ease;
+  cursor: ${el.actionType !== 'none' ? 'pointer' : 'default'};
+}\n`;
+
+      if (el.type === 'image' && el.imageSrc) {
+        const dc = (el.crop && el.crop.desktop) || { zoom: 100, offsetX: 0, offsetY: 0 };
+        cssRules += `.${cls} img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(${dc.offsetX || 0}px, ${dc.offsetY || 0}px) scale(${(dc.zoom || 100) / 100});
+  transform-origin: center center;
+}\n`;
+      }
+
+      const mLeft = ((mBox.x / mScr.width) * 100).toFixed(2);
+      const mTop  = ((mBox.y / mScr.height) * 100).toFixed(2);
+      const mW    = ((mBox.w / mScr.width) * 100).toFixed(2);
+      const mH    = ((mBox.h / mScr.height) * 100).toFixed(2);
+
+      mobileOverrides += `  .${cls} {\n    left: ${mLeft}%;\n    top: ${mTop}%;\n    width: ${mW}%;\n    height: ${mH}%;\n    font-size: 14px;\n  }\n`;
+
+      if (el.type === 'image' && el.imageSrc) {
+        const mc = (el.crop && el.crop.mobile) || { zoom: 100, offsetX: 0, offsetY: 0 };
+        mobileOverrides += `  .${cls} img {\n    transform: translate(${mc.offsetX || 0}px, ${mc.offsetY || 0}px) scale(${(mc.zoom || 100) / 100});\n  }\n`;
+      }
+
+      const safeText = escapeHtml(el.text || '');
+      if (el.type === 'span') {
+        bodyNodes += `    <span id="el-${el.id}" class="${cls}" data-span-container="true"></span>\n`;
+      } else if (el.type === 'image') {
+        const innerImg = el.imageSrc
+          ? `<img src="${escapeHtml(el.imageSrc)}" alt="${safeText}">`
+          : `<span>${safeText}</span>`;
+        bodyNodes += `    <div id="el-${el.id}" class="${cls}">${innerImg}</div>\n`;
+      } else if (el.actionType === 'redirect' && el.targetPage) {
+        const href = computeRelativePageHref(pageHtmlDir, el.targetPage);
+        bodyNodes += `    <a href="${href}" id="el-${el.id}" class="${cls}" data-page-link="${el.targetPage}">${safeText}</a>\n`;
+      } else if (el.actionType === 'toggle-theme') {
+        bodyNodes += `    <button type="button" id="el-${el.id}" class="${cls}" onclick="alternarTema(${el.id})">${safeText}</button>\n`;
+      } else if (el.actionType === 'font-up') {
+        bodyNodes += `    <button type="button" id="el-${el.id}" class="${cls}" onclick="alterarFonte(${el.id}, 2)">${safeText}</button>\n`;
+      } else if (el.actionType === 'font-down') {
+        bodyNodes += `    <button type="button" id="el-${el.id}" class="${cls}" onclick="alterarFonte(${el.id}, -2)">${safeText}</button>\n`;
+      } else if (el.actionType === 'open-span') {
+        const spanTarget = el.targetSpanId || '';
+        bodyNodes += `    <button type="button" id="el-${el.id}" class="${cls}" onclick="alternarSpan(${spanTarget})">${safeText}</button>\n`;
+      } else {
+        const tag = el.type === 'button' ? 'button' : 'div';
+        bodyNodes += `    <${tag} id="el-${el.id}" class="${cls}">${safeText}</${tag}>\n`;
+      }
+    });
+
+    mobileOverrides += `}\n`;
+    cssRules += mobileOverrides;
+
     const themeConfigs = {};
     const fontConfigs = {};
     page.elements.forEach(el => {
@@ -1652,18 +2720,23 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(page.name)}</title>
   <link rel="stylesheet" href="${cssHref}">
 </head>
 <body>
-${bodyNodes}  <script src="${jsSrc}"><\/script>
+  <main class="app-screen" id="app-screen">
+${bodyNodes}  </main>
+  <script src="${jsSrc}"><\/script>
 </body>
 </html>`;
 
-    const jsCode = `// Script gerado para ${page.file} (${page.width}x${page.height})
+    const jsCode = `// Script gerado para ${pageHtmlDir}${page.file} (PC + Mobile)
 const THEME_CONFIGS = ${JSON.stringify(themeConfigs, null, 2)};
 const FONT_CONFIGS = ${JSON.stringify(fontConfigs, null, 2)};
+const SPAN_GROUPS = ${JSON.stringify(spanGroups, null, 2)};
 const themeActiveState = {};
+const spanOpenState = {};
 
 function alternarTema(btnId) {
   const rules = THEME_CONFIGS[btnId] || [];
@@ -1671,16 +2744,28 @@ function alternarTema(btnId) {
   themeActiveState[btnId] = isAtivo;
 
   rules.forEach(rule => {
-    const targetEl = rule.targetId === 'stage'
-      ? document.body
-      : document.getElementById('el-' + rule.targetId);
+    if (rule.targetId === 'stage') {
+      const screen = document.getElementById('app-screen');
+      if (isAtivo) {
+        if (!document.body.dataset.origBg) document.body.dataset.origBg = getComputedStyle(document.body).backgroundColor;
+        document.body.style.backgroundColor = rule.bg;
+        if (screen) screen.style.backgroundColor = rule.bg;
+      } else {
+        const orig = document.body.dataset.origBg || '';
+        document.body.style.backgroundColor = orig;
+        if (screen) screen.style.backgroundColor = orig;
+      }
+      return;
+    }
+
+    const targetEl = document.getElementById('el-' + rule.targetId);
     if (!targetEl) return;
 
     if (isAtivo) {
       if (!targetEl.dataset.origBg) targetEl.dataset.origBg = getComputedStyle(targetEl).backgroundColor;
       if (!targetEl.dataset.origColor) targetEl.dataset.origColor = getComputedStyle(targetEl).color;
       targetEl.style.backgroundColor = rule.bg;
-      if (rule.targetId !== 'stage') targetEl.style.color = rule.color;
+      targetEl.style.color = rule.color;
     } else {
       if (targetEl.dataset.origBg) targetEl.style.backgroundColor = targetEl.dataset.origBg;
       if (targetEl.dataset.origColor) targetEl.style.color = targetEl.dataset.origColor;
@@ -1692,7 +2777,7 @@ function alterarFonte(btnId, delta) {
   const targetIds = FONT_CONFIGS[btnId] || [];
   const elements = targetIds.length > 0
     ? targetIds.map(id => document.getElementById('el-' + id)).filter(Boolean)
-    : Array.from(document.querySelectorAll('body > div, body > button, body > a'));
+    : Array.from(document.querySelectorAll('#app-screen > div, #app-screen > button, #app-screen > a, #app-screen > span'));
 
   elements.forEach(el => {
     const current = parseFloat(getComputedStyle(el).fontSize) || 15;
@@ -1700,9 +2785,32 @@ function alterarFonte(btnId, delta) {
     el.style.fontSize = next + 'px';
   });
 }
+
+function alternarSpan(spanId) {
+  const group = SPAN_GROUPS[spanId];
+  if (!group) return;
+
+  const isOpen = !spanOpenState[spanId];
+  spanOpenState[spanId] = isOpen;
+
+  const allIds = [group.spanDomId, ...(group.childDomIds || [])];
+  allIds.forEach(domId => {
+    const node = document.getElementById(domId);
+    if (!node) return;
+    node.style.display = isOpen ? 'flex' : 'none';
+  });
+}
 `;
 
-    return { html: htmlDoc, css: cssRules, js: jsCode };
+    const jsonCode = JSON.stringify({
+      page: page.file,
+      directory: pageHtmlDir || '/',
+      screens: page.screens,
+      backgroundColor: page.bgColor,
+      elements: page.elements
+    }, null, 2);
+
+    return { html: htmlDoc, css: cssRules, js: jsCode, json: jsonCode };
   }
 
   function syncCodeFromDesign(forceOverwrite) {
@@ -1732,7 +2840,7 @@ function alterarFonte(btnId, delta) {
 
   function setCodeSubtab(tab) {
     codeSubtab = tab;
-    ['html', 'css', 'js'].forEach(t => {
+    ['html', 'css', 'js', 'json'].forEach(t => {
       document.getElementById('subtab-' + t).classList.toggle('active', t === tab);
     });
     renderCodeEditor();
@@ -1748,7 +2856,7 @@ function alterarFonte(btnId, delta) {
     document.getElementById('resolved-paths-preview').textContent =
       `HTML: ${structureConfig.htmlDir}${page.file} | CSS: ${cssHref} | JS: ${jsSrc}`;
 
-    document.getElementById('code-editor-textarea').value = page.customCode[codeSubtab];
+    document.getElementById('code-editor-textarea').value = page.customCode[codeSubtab] || '';
   }
 
   function onManualCodeEdit() {
@@ -1757,12 +2865,20 @@ function alterarFonte(btnId, delta) {
     page.customCode[codeSubtab] = document.getElementById('code-editor-textarea').value;
   }
 
-  // ==================== MODO 3: TESTE (LIVE PREVIEW) ====================
+  // ==================== MODO 3: TESTE ====================
+  function setPreviewViewport(vp) {
+    previewViewport = vp;
+    document.getElementById('prev-vp-desktop').classList.toggle('viewport-active', vp === 'desktop');
+    document.getElementById('prev-vp-mobile').classList.toggle('viewport-active', vp === 'mobile');
+    renderLivePreview();
+  }
+
   function renderLivePreview() {
     const page = pages[currentPageKey];
     if (!page.customCode) page.customCode = compilePageFiles(page);
 
     const { html, css, js } = page.customCode;
+    const scr = page.screens[previewViewport];
 
     const bridgeScript = `
       <script>
@@ -1782,12 +2898,13 @@ function alterarFonte(btnId, delta) {
       .replace(/<script[^>]*src=["'][^"']*["'][^>]*><\/script>/i, `<script>\n${js}\n<\/script>\n${bridgeScript}`);
 
     const iframe = document.getElementById('live-preview-frame');
-    iframe.style.width = page.width + 'px';
-    iframe.style.height = page.height + 'px';
+    iframe.style.width = scr.width + 'px';
+    iframe.style.height = scr.height + 'px';
     iframe.srcdoc = bundledHtml;
 
+    const label = previewViewport === 'desktop' ? '🖥️ PC' : '📱 Mobile';
     document.getElementById('preview-status').textContent =
-      `Testando: ${structureConfig.htmlDir}${page.file} (${page.width}×${page.height}px)`;
+      `Testando (${label}): ${structureConfig.htmlDir}${page.file} (${scr.width}×${scr.height}px)`;
   }
 
   window.addEventListener('message', (event) => {
@@ -1802,137 +2919,478 @@ function alterarFonte(btnId, delta) {
     }
   });
 
-  // ==================== MODO 4: DIAGRAMA EM RAIAS ====================
-  function renderDiagram() {
-    const lanesContainer = document.getElementById('diagram-lanes');
-    lanesContainer.innerHTML = '';
+  // ==================== MODO 4: DIAGRAMA ====================
+  function initExplorerPaletteIcons() {
+    document.getElementById('palette-icon-folder').innerHTML = getFileSvgIcon('folder', 28);
+    document.getElementById('palette-icon-css').innerHTML = getFileSvgIcon('css', 28);
+    document.getElementById('palette-icon-js').innerHTML = getFileSvgIcon('js', 28);
+    document.getElementById('palette-icon-json').innerHTML = getFileSvgIcon('json', 28);
+  }
 
-    if (!pages[selectedLaneKey]) {
-      selectedLaneKey = currentPageKey;
+  let draggedPaletteKind = null;
+  function onPaletteDragStart(e, kind) {
+    draggedPaletteKind = kind;
+  }
+
+  function onDesktopDrop(e) {
+    e.preventDefault();
+    if (!draggedPaletteKind) return;
+    const desktop = document.getElementById('diagram-desktop');
+    const rect = desktop.getBoundingClientRect();
+    const x = Math.max(16, Math.round(e.clientX - rect.left - 45));
+    const y = Math.max(16, Math.round(e.clientY - rect.top - 40));
+    createExplorerItem(draggedPaletteKind, x, y);
+    draggedPaletteKind = null;
+  }
+
+  function createExplorerItem(kind, x = null, y = null) {
+    const defaultNames = {
+      folder: 'nova-pasta',
+      css: 'estilos.css',
+      js: 'app.js',
+      json: 'dados.json'
+    };
+    const promptMsg = kind === 'folder' ? 'Nome da nova pasta:' : `Nome do arquivo .${kind}:`;
+    const input = prompt(promptMsg, defaultNames[kind]);
+    if (!input || !input.trim()) return;
+
+    let cleanName = input.trim();
+    if (kind !== 'folder' && !cleanName.toLowerCase().endsWith('.' + kind)) {
+      cleanName += '.' + kind;
     }
 
-    Object.values(pages).forEach(page => {
-      const lane = document.createElement('div');
-      lane.className = 'swimlane' + (page.key === selectedLaneKey ? ' active-lane' : '');
-      lane.onclick = () => {
-        selectedLaneKey = page.key;
-        selectedDiagramBtnId = null;
-        renderDiagram();
+    const siblings = explorerItems.filter(i => i.parentId === currentFolderId).length;
+    const newItem = {
+      id: 'exp-' + Date.now(),
+      kind,
+      name: cleanName,
+      parentId: currentFolderId,
+      x: x !== null ? x : 40 + (siblings % 5) * 130,
+      y: y !== null ? y : 35 + Math.floor(siblings / 5) * 125
+    };
+    explorerItems.push(newItem);
+    selectedExplorerId = newItem.id;
+    syncStructureFromExplorer();
+    renderExplorer();
+  }
+
+  function renameSelectedExplorerItem() {
+    const item = explorerItems.find(i => i.id === selectedExplorerId);
+    if (!item) return;
+    const novo = prompt('Novo nome:', item.name);
+    if (!novo || !novo.trim()) return;
+    item.name = novo.trim();
+    if (item.kind === 'html' && item.pageKey && pages[item.pageKey]) {
+      pages[item.pageKey].file = item.name;
+      renderPageTabs();
+    }
+    syncStructureFromExplorer();
+    renderExplorer();
+  }
+
+  function deleteSelectedExplorerItem() {
+    const item = explorerItems.find(i => i.id === selectedExplorerId);
+    if (!item) return;
+    if (item.kind === 'html') {
+      alert('Páginas HTML principais são gerenciadas pela barra de páginas no topo.');
+      return;
+    }
+    explorerItems.forEach(child => {
+      if (child.parentId === item.id) child.parentId = item.parentId;
+    });
+    explorerItems = explorerItems.filter(i => i.id !== item.id);
+    selectedExplorerId = null;
+    syncStructureFromExplorer();
+    renderExplorer();
+  }
+
+  function renderExplorerBreadcrumb() {
+    const bar = document.getElementById('explorer-breadcrumb');
+    bar.innerHTML = '';
+
+    const rootBtn = document.createElement('button');
+    rootBtn.textContent = '🗂️ Raiz do Projeto';
+    if (currentFolderId === null) rootBtn.classList.add('active');
+    rootBtn.onclick = () => {
+      currentFolderId = null;
+      renderExplorer();
+    };
+    bar.appendChild(rootBtn);
+
+    const trail = [];
+    let cursor = currentFolderId;
+    while (cursor) {
+      const folder = explorerItems.find(i => i.id === cursor);
+      if (!folder) break;
+      trail.unshift(folder);
+      cursor = folder.parentId;
+    }
+
+    trail.forEach(folder => {
+      const sep = document.createElement('span');
+      sep.textContent = '›';
+      sep.style.color = '#6b7280';
+      bar.appendChild(sep);
+
+      const fBtn = document.createElement('button');
+      fBtn.textContent = `📁 ${folder.name}`;
+      if (folder.id === currentFolderId) fBtn.classList.add('active');
+      fBtn.onclick = () => {
+        currentFolderId = folder.id;
+        renderExplorer();
       };
+      bar.appendChild(fBtn);
+    });
+  }
 
-      lane.innerHTML = `
-        <div class="swimlane-header">
-          <span>${escapeHtml(page.name)}</span>
-          <small>${page.file} (${page.width}×${page.height})</small>
-        </div>
-      `;
+  function renderExplorer() {
+    renderExplorerBreadcrumb();
+    const desktop = document.getElementById('diagram-desktop');
+    desktop.innerHTML = '';
 
-      const buttons = page.elements.filter(el => el.type === 'button');
-      if (buttons.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'hint';
-        empty.textContent = 'Nenhum botão nesta tela.';
-        lane.appendChild(empty);
+    const visibleItems = explorerItems.filter(i => i.parentId === currentFolderId);
+
+    visibleItems.forEach(item => {
+      const card = document.createElement('div');
+      card.dataset.expId = item.id;
+      card.className = 'desktop-icon' + (item.id === selectedExplorerId ? ' selected' : '');
+      card.style.left = item.x + 'px';
+      card.style.top = item.y + 'px';
+
+      let badgeText = '';
+      if (item.kind === 'folder') {
+        const count = explorerItems.filter(c => c.parentId === item.id).length;
+        badgeText = `${count} item(ns)`;
+      } else if (item.kind === 'html' && item.pageKey && pages[item.pageKey]) {
+        badgeText = pages[item.pageKey].name;
       } else {
-        buttons.forEach(btn => {
-          const chip = document.createElement('div');
-          chip.className = 'lane-btn-chip' + (btn.id === selectedDiagramBtnId ? ' selected-btn' : '');
-          chip.onclick = (e) => {
-            e.stopPropagation();
-            selectedLaneKey = page.key;
-            selectedDiagramBtnId = btn.id;
-            renderDiagram();
-          };
-
-          const actionSummary = formatActionSummary(page, btn);
-          chip.innerHTML = `
-            <div><strong>🔘 ${escapeHtml(btn.text || 'Botão sem texto')}</strong></div>
-            <div class="hint" style="margin-top:4px;">${actionSummary}</div>
-          `;
-          lane.appendChild(chip);
-        });
+        badgeText = item.kind.toUpperCase();
       }
 
-      lanesContainer.appendChild(lane);
+      card.innerHTML = `
+        ${getFileSvgIcon(item.kind, 46)}
+        <div class="icon-label">${escapeHtml(item.name)}</div>
+        <span class="icon-badge">${escapeHtml(badgeText)}</span>
+      `;
+
+      card.ondblclick = (e) => {
+        e.stopPropagation();
+        if (item.kind === 'folder') {
+          currentFolderId = item.id;
+          renderExplorer();
+        } else if (item.kind === 'html' && item.pageKey) {
+          switchPage(item.pageKey);
+        }
+      };
+
+      card.onmousedown = (e) => {
+        e.stopPropagation();
+        selectedExplorerId = item.id;
+        if (item.kind === 'html' && item.pageKey) {
+          selectedDiagramPageKey = item.pageKey;
+          selectedDiagramBtnId = null;
+        }
+        renderExplorerDrawer();
+
+        desktop.querySelectorAll('.desktop-icon').forEach(el => {
+          el.classList.toggle('selected', el.dataset.expId === item.id);
+        });
+
+        const startX = e.clientX - item.x;
+        const startY = e.clientY - item.y;
+        let hoveredFolder = null;
+
+        document.onmousemove = (moveEvent) => {
+          item.x = Math.max(8, moveEvent.clientX - startX);
+          item.y = Math.max(8, moveEvent.clientY - startY);
+          card.style.left = item.x + 'px';
+          card.style.top = item.y + 'px';
+
+          hoveredFolder = null;
+          desktop.querySelectorAll('.desktop-icon').forEach(otherEl => {
+            const otherId = otherEl.dataset.expId;
+            if (otherId === item.id) return;
+            const otherObj = explorerItems.find(x => x.id === otherId);
+            if (!otherObj || otherObj.kind !== 'folder') return;
+
+            const r1 = card.getBoundingClientRect();
+            const r2 = otherEl.getBoundingClientRect();
+            const overlap = !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+            otherEl.classList.toggle('drop-target', overlap);
+            if (overlap) hoveredFolder = otherObj;
+          });
+        };
+
+        document.onmouseup = () => {
+          document.onmousemove = null;
+          document.onmouseup = null;
+
+          if (hoveredFolder) {
+            item.parentId = hoveredFolder.id;
+            const insideCount = explorerItems.filter(c => c.parentId === hoveredFolder.id).length;
+            item.x = 40 + ((insideCount - 1) % 5) * 130;
+            item.y = 35 + Math.floor((insideCount - 1) / 5) * 125;
+
+            syncStructureFromExplorer();
+            Object.values(pages).forEach(p => { p.customCode = compilePageFiles(p); });
+            renderExplorer();
+          }
+        };
+      };
+
+      desktop.appendChild(card);
     });
 
-    renderDiagramActionInspector();
+    renderExplorerDrawer();
   }
 
-  function formatActionSummary(page, el) {
-    if (!el.actionType || el.actionType === 'none') return 'Ação: Nenhuma';
-    if (el.actionType === 'redirect') {
-      const dest = pages[el.targetPage];
-      return `➔ Redirecionar para: ${dest ? `${dest.name} (${dest.file})` : 'não definido'}`;
+  function deselectExplorerItem(e) {
+    if (e.target.id === 'diagram-desktop') {
+      selectedExplorerId = null;
+      document.querySelectorAll('.desktop-icon').forEach(el => el.classList.remove('selected'));
     }
-    if (el.actionType === 'toggle-theme') {
-      const count = (el.themeTargets || []).filter(t => t.enabled).length;
-      return `🎨 JS: Mudar Tema (${count} item(ns))`;
-    }
-    if (el.actionType === 'font-up') {
-      const count = (el.fontTargets || []).length;
-      return `🔠 JS: Aumentar letra (${count ? count + ' alvo(s)' : 'todos'})`;
-    }
-    if (el.actionType === 'font-down') {
-      const count = (el.fontTargets || []).length;
-      return `🔡 JS: Diminuir letra (${count ? count + ' alvo(s)' : 'todos'})`;
-    }
-    return 'Ação configurada';
   }
 
-  function renderDiagramActionInspector() {
-    const emptyMsg = document.getElementById('diagram-empty-msg');
-    const controls = document.getElementById('diagram-controls');
-    const lane = pages[selectedLaneKey];
-    const btn = lane ? lane.elements.find(e => e.id === selectedDiagramBtnId) : null;
+  function renderExplorerDrawer() {
+    const titleEl = document.getElementById('drawer-title');
+    const pathEl = document.getElementById('drawer-path-info');
+    const listEl = document.getElementById('drawer-btn-list');
+    const editorEl = document.getElementById('drawer-action-editor');
 
-    if (!btn) {
-      emptyMsg.style.display = 'block';
-      controls.style.display = 'none';
+    const selectedItem = explorerItems.find(i => i.id === selectedExplorerId);
+    const page = pages[selectedDiagramPageKey];
+
+    if (selectedItem) {
+      const folderPath = getExplorerFolderPath(selectedItem.parentId);
+      pathEl.textContent = `Caminho: /${folderPath}${selectedItem.name}`;
+    } else {
+      pathEl.textContent = '';
+    }
+
+    if (!page) {
+      titleEl.textContent = 'Selecione um arquivo .html para configurar seus botões';
+      listEl.innerHTML = '';
+      editorEl.style.display = 'none';
       return;
     }
 
-    emptyMsg.style.display = 'none';
-    controls.style.display = 'flex';
+    const htmlItem = explorerItems.find(i => i.kind === 'html' && i.pageKey === page.key);
+    const dir = htmlItem ? getExplorerFolderPath(htmlItem.parentId) : '';
+    titleEl.textContent = `🔘 Botões da página: ${dir}${page.file} (${page.name})`;
 
-    document.getElementById('diag-btn-label').value = `${lane.name} → "${btn.text || 'Botão'}"`;
-    document.getElementById('diag-action-type').value = btn.actionType || 'none';
+    listEl.innerHTML = '';
+    const buttons = page.elements.filter(el => el.type === 'button');
+    if (buttons.length === 0) {
+      listEl.innerHTML = '<span class="hint">Esta página ainda não possui botões.</span>';
+      editorEl.style.display = 'none';
+      return;
+    }
 
-    const targetWrapper = document.getElementById('diag-target-wrapper');
-    const targetSelect = document.getElementById('diag-target-page');
-    targetWrapper.style.display = btn.actionType === 'redirect' ? 'flex' : 'none';
-    populatePageSelect(targetSelect, btn.targetPage);
+    buttons.forEach(btn => {
+      const pill = document.createElement('div');
+      pill.className = 'btn-pill' + (btn.id === selectedDiagramBtnId ? ' active' : '');
+      pill.innerHTML = `<strong>${escapeHtml(btn.text || 'Botão')}</strong> • <span class="hint">${formatActionShort(btn)}</span>`;
+      pill.onclick = () => {
+        selectedDiagramBtnId = btn.id;
+        renderExplorerDrawer();
+      };
+      listEl.appendChild(pill);
+    });
 
-    const jsWrapper = document.getElementById('diag-js-config-wrapper');
-    jsWrapper.style.display = ['toggle-theme', 'font-up', 'font-down'].includes(btn.actionType) ? 'flex' : 'none';
+    const activeBtn = buttons.find(b => b.id === selectedDiagramBtnId);
+    if (!activeBtn) {
+      editorEl.style.display = 'none';
+      return;
+    }
+
+    editorEl.style.display = 'flex';
+    document.getElementById('diag-action-type').value = activeBtn.actionType || 'none';
+    document.getElementById('diag-target-wrapper').style.display = activeBtn.actionType === 'redirect' ? 'flex' : 'none';
+    populatePageSelect(document.getElementById('diag-target-page'), activeBtn.targetPage);
+
+    const spanWrap = document.getElementById('diag-span-wrapper');
+    spanWrap.style.display = activeBtn.actionType === 'open-span' ? 'flex' : 'none';
+    if (activeBtn.actionType === 'open-span') {
+      const spans = page.elements.filter(s => s.type === 'span');
+      const sel = document.getElementById('diag-target-span');
+      sel.innerHTML = spans.map(s => `<option value="${s.id}" ${activeBtn.targetSpanId === s.id ? 'selected' : ''}>📦 ${escapeHtml(s.text || 'Span #' + s.id)}</option>`).join('');
+    }
+
+    document.getElementById('diag-js-config-wrapper').style.display =
+      ['toggle-theme', 'font-up', 'font-down'].includes(activeBtn.actionType) ? 'flex' : 'none';
+  }
+
+  function formatActionShort(el) {
+    if (!el.actionType || el.actionType === 'none') return 'Sem ação';
+    if (el.actionType === 'redirect') {
+      const dest = pages[el.targetPage];
+      return dest ? `Ir para ${dest.file}` : 'Redirecionar';
+    }
+    if (el.actionType === 'toggle-theme') return 'Mudar Tema';
+    if (el.actionType === 'font-up') return 'Aumentar Letra';
+    if (el.actionType === 'font-down') return 'Diminuir Letra';
+    if (el.actionType === 'open-span') return 'Abrir <span> + Filhos';
+    return '';
   }
 
   function onDiagramActionTypeChange(actionType) {
-    const lane = pages[selectedLaneKey];
-    const btn = lane ? lane.elements.find(e => e.id === selectedDiagramBtnId) : null;
+    const page = pages[selectedDiagramPageKey];
+    const btn = page ? page.elements.find(e => e.id === selectedDiagramBtnId) : null;
     if (!btn) return;
 
     btn.actionType = actionType;
     if (actionType === 'redirect' && !btn.targetPage) {
-      const other = Object.keys(pages).find(k => k !== selectedLaneKey) || selectedLaneKey;
+      const other = Object.keys(pages).find(k => k !== selectedDiagramPageKey) || selectedDiagramPageKey;
       btn.targetPage = other;
     }
-    lane.customCode = compilePageFiles(lane);
-    renderDiagram();
+    if (actionType === 'open-span') {
+      const spans = page.elements.filter(s => s.type === 'span');
+      if (!btn.targetSpanId && spans[0]) btn.targetSpanId = spans[0].id;
+    }
+    page.customCode = compilePageFiles(page);
+    renderExplorerDrawer();
 
     if (['toggle-theme', 'font-up', 'font-down'].includes(actionType)) {
-      openActionConfigModal(selectedLaneKey, btn.id);
+      openActionConfigModal(selectedDiagramPageKey, btn.id);
     }
   }
 
   function onDiagramTargetChange(targetKey) {
-    const lane = pages[selectedLaneKey];
-    const btn = lane ? lane.elements.find(e => e.id === selectedDiagramBtnId) : null;
+    const page = pages[selectedDiagramPageKey];
+    const btn = page ? page.elements.find(e => e.id === selectedDiagramBtnId) : null;
     if (!btn) return;
 
     btn.targetPage = targetKey;
-    lane.customCode = compilePageFiles(lane);
-    renderDiagram();
+    page.customCode = compilePageFiles(page);
+    renderExplorerDrawer();
+  }
+
+  function onDiagramTargetSpanChange(spanIdVal) {
+    const page = pages[selectedDiagramPageKey];
+    const btn = page ? page.elements.find(e => e.id === selectedDiagramBtnId) : null;
+    if (!btn) return;
+
+    btn.targetSpanId = Number(spanIdVal) || null;
+    page.customCode = compilePageFiles(page);
+  }
+
+  // ==================== EXPORTAÇÃO ====================
+  function openExportModal() {
+    syncStructureFromExplorer();
+    Object.values(pages).forEach(p => {
+      p.customCode = compilePageFiles(p);
+    });
+    document.getElementById('export-modal-backdrop').classList.add('open');
+  }
+
+  function closeExportModal() {
+    document.getElementById('export-modal-backdrop').classList.remove('open');
+  }
+
+  async function executeExport() {
+    const mode = document.querySelector('input[name="export-mode"]:checked').value;
+    const page = pages[currentPageKey];
+    page.customCode = compilePageFiles(page);
+
+    if (mode === 'bundle') {
+      const { html, css, js } = page.customCode;
+      const singleHtml = html
+        .replace(/<link[^>]*rel=["']stylesheet["'][^>]*>/i, `<style>\n${css}\n</style>`)
+        .replace(/<script[^>]*src=["'][^"']*["'][^>]*><\/script>/i, `<script>\n${js}\n<\/script>`);
+
+      await saveSingleFileWithPicker(page.file, singleHtml, 'text/html');
+    } else {
+      await exportSeparatedProject();
+    }
+    closeExportModal();
+  }
+
+  async function saveSingleFileWithPicker(suggestedName, content, mimeType) {
+    if ('showSaveFilePicker' in window) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName,
+          types: [{
+            description: 'Arquivo Web',
+            accept: { [mimeType]: ['.' + suggestedName.split('.').pop()] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(content);
+        await writable.close();
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    triggerBrowserDownload(suggestedName, content, mimeType);
+  }
+
+  async function exportSeparatedProject() {
+    const filesToWrite = [];
+
+    Object.values(pages).forEach(p => {
+      const compiled = compilePageFiles(p);
+      const htmlItem = explorerItems.find(i => i.kind === 'html' && i.pageKey === p.key);
+      const dir = htmlItem ? getExplorerFolderPath(htmlItem.parentId) : '';
+      filesToWrite.push({ path: `${dir}${p.file}`, content: compiled.html, mime: 'text/html' });
+    });
+
+    const activeCompiled = compilePageFiles(pages[currentPageKey]);
+    filesToWrite.push({
+      path: `${structureConfig.cssDir}${structureConfig.cssFile}`,
+      content: activeCompiled.css,
+      mime: 'text/css'
+    });
+    filesToWrite.push({
+      path: `${structureConfig.jsDir}${structureConfig.jsFile}`,
+      content: activeCompiled.js,
+      mime: 'application/javascript'
+    });
+    filesToWrite.push({
+      path: 'projeto.json',
+      content: activeCompiled.json,
+      mime: 'application/json'
+    });
+
+    if ('showDirectoryPicker' in window) {
+      try {
+        const rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        for (const fileObj of filesToWrite) {
+          const parts = fileObj.path.split('/').filter(Boolean);
+          const fileName = parts.pop();
+          let dirHandle = rootDirHandle;
+          for (const folderName of parts) {
+            dirHandle = await dirHandle.getDirectoryHandle(folderName, { create: true });
+          }
+          const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(fileObj.content);
+          await writable.close();
+        }
+        alert('✅ Projeto salvo na pasta escolhida com sucesso!');
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    for (const fileObj of filesToWrite) {
+      const flatName = fileObj.path.split('/').pop();
+      triggerBrowserDownload(flatName, fileObj.content, fileObj.mime);
+    }
+  }
+
+  function triggerBrowserDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
   // ==================== UTILITÁRIOS ====================
@@ -1945,8 +3403,10 @@ function alterarFonte(btnId, delta) {
   }
 
   // Inicialização
+  initExplorerPaletteIcons();
   renderPageTabs();
   renderToolLibrary();
+  updateSpanEditingBanner();
   renderArtboard();
   renderPropertiesPanel();
 </script>
